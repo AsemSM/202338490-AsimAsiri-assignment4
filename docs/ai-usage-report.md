@@ -23,8 +23,9 @@ Playwright, Lighthouse, Git, Python and Node.js are not AI tools, but Claude Cod
   - **Original feature:** from four options (an Arabic and English switch, a keyboard command menu, prayer times in the Today panel, a hidden terminal mode) I chose the Arabic and English switch.
   - **Hosting:** GitHub Pages, created and pushed from my own GitHub account.
   - **Testing:** I approved downloading Firefox and WebKit for Playwright, and Lighthouse.
-  - **Presentation:** I asked for the slides and a script for the video, with my personal motivation left for me to write.
-- My own parts: reviewing the Arabic text, recording the demo video, and writing the Learning Outcomes (section 6) and my motivation in the presentation.
+  - **Presentation:** I asked for the slides and a script for the video. I did not have time to write the motivation slide myself, so I asked Claude Code to draft it.
+- After reading the first version, I found that the wording sounded machine-made and the Arabic was not natural. I asked for all of it, on the page and in the slides, to be rewritten using published style guides.
+- My own parts: reviewing the Arabic text, recording the demo video, and writing the Learning Outcomes (section 6).
 
 **What the AI did**
 
@@ -33,7 +34,7 @@ Playwright, Lighthouse, Git, Python and Node.js are not AI tools, but Claude Cod
 - Chose the design: English stays where it is written and Arabic lives in one file, so a missing file falls back to English; validators return codes instead of sentences; counts are phrased to avoid Arabic plurals; logical CSS properties instead of a second stylesheet; hiding the page briefly for an Arabic start.
 - Tested every feature in four browsers and fixed what the tests found.
 - Ran Lighthouse on the live site, and on Assignment 3 and Assignment 4 side by side on the same day.
-- Wrote the README, both docs, the slides and the video script, and kept a session log in a working notes file (`CLAUDE.md`, not part of the repository).
+- Wrote the README, both docs, the slides (including the motivation slide) and the video script, and kept a session log in a working notes file (`CLAUDE.md`, not part of the repository).
 - Made the commits on feature branches, each with an `Assisted-by` line, created the repository, pushed it and turned on GitHub Pages.
 
 ## 3. How the work was tested
@@ -110,7 +111,7 @@ Each was in code the AI had just written in this session.
 
 - The six bug fixes in section 4.
 - The scope was cut to what I chose: only the language switch was built of the four features offered.
-- The personal motivation in the presentation was left for me to write rather than invented.
+- All the English and Arabic wording was rewritten after I judged the first version machine-sounding and the Arabic unnatural. The rewrite followed the Microsoft Arabic localization style guide and Google's voice and tone guide, and kept every fact the same.
 
 ## 8. Code I need to understand before submitting
 
@@ -126,7 +127,7 @@ Each was in code the AI had just written in this session.
 
 | ID | Tool (model) | Date | Purpose | Files affected | What I changed and how I verified it |
 | --- | --- | --- | --- | --- | --- |
-| C01 | Claude Code (Claude Opus 5.5) | 2026-11-28 | Read Assignments 1 to 3, create the Assignment 4 folder from my Assignment 3 repository, then build Assignment 4: English and Arabic switch, cross-browser testing, deployment to GitHub Pages, Lighthouse, documentation, slides and video script | `index.html`, `css/styles.css`, every file in `js/`, `js/i18n.js` and `js/strings.js` (new), `README.md`, `docs/technical-documentation.md`, `docs/ai-usage-report.md`, `presentation/slides.html` and `slides.pdf` (new) | I chose the feature, the hosting and the downloads. Reviewing the Arabic, the learning outcomes, my motivation and the video are mine. Verified in Chrome, Edge, Firefox and WebKit at three sizes in both languages (22 checks each), 48 width combinations, forced API failures in Arabic, missing-file cases, JavaScript off, `file://`, and Lighthouse on the live site. Six bugs found and fixed, listed in section 4 |
+| C01 | Claude Code (Claude Opus 5.5) | 2026-11-28 | Read Assignments 1 to 3, create the Assignment 4 folder from my Assignment 3 repository, then build Assignment 4: English and Arabic switch, cross-browser testing, deployment to GitHub Pages, Lighthouse, documentation, slides and video script | `index.html`, `css/styles.css`, every file in `js/`, `js/i18n.js` and `js/strings.js` (new), `README.md`, `docs/technical-documentation.md`, `docs/ai-usage-report.md`, `presentation/slides.html` and `slides.pdf` (new) | I chose the feature, the hosting and the downloads. I asked for the wording to be rewritten and for the motivation slide to be drafted. Reviewing the Arabic, the learning outcomes and the video are mine. Verified in Chrome, Edge, Firefox and WebKit at three sizes in both languages (22 checks each), 48 width combinations, forced API failures in Arabic, missing-file cases, JavaScript off, `file://`, and Lighthouse on the live site. Six bugs found and fixed, listed in section 4 |
 | A01 | Claude Code (Claude Opus 5.5) | 2026-11-28 | The project files as the AI produced them at the end of C01, before any edits of mine | Every file in the repository | Included in the AI evidence ZIP under `artifacts/` |
 | A02 | Lighthouse 12.8.2, run by Claude Code | 2026-11-28 | Lighthouse reports: live site mobile and desktop | None (reports only) | Included in the AI evidence ZIP under `artifacts/`. The scores are in the README and the technical documentation |
 | A03 | Playwright, run by Claude Code | 2026-11-28 | The cross-browser test script, its output and the screenshots from each browser | None (test output only) | Included in the AI evidence ZIP under `artifacts/` |
