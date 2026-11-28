@@ -91,7 +91,7 @@
              and, once saved, the visitor's name -->
         <!-- One inner span, so the status line's flex gap sits only between
              the dot and the text, not inside the sentence. -->
-        <p class="status"><span><span id="greeting">Hello</span><span data-i18n="hero.welcome"> — welcome to my portfolio</span></span></p>
+        <p class="status"><span><span id="greeting">Hello</span><span data-i18n="hero.welcome">, and welcome to my portfolio</span></span></p>
 
         <!-- Personal greeting. js/greeting.js shows exactly one of these two:
              the form when no name is saved, the saved line when one is.
@@ -115,14 +115,14 @@
 
         <h1 data-i18n="hero.title">I build things, then figure out the rest.</h1>
         <p class="lede measure" data-i18n="hero.intro">
-          I'm a software engineering student at KFUPM (Class of 2027), focused on agentic AI
-          and full stack development, with hands-on experience across AI product building,
-          game development, and data projects.
+          I'm a software engineering student at KFUPM, graduating in 2027. I focus on
+          agentic AI and full stack web development, and I've worked on AI products,
+          games and data projects.
         </p>
         <p class="lede measure" data-i18n="hero.outside">
-          Outside of coursework I do graphic design and photography, and I help run KFUPM's
-          Computer Club, where I've organized 35+ events across AI, software engineering,
-          fintech and cybersecurity for 2,500+ attendees.
+          Outside class I do graphic design and photography. I also help run the KFUPM
+          Computer Club, where I've organized more than 35 events on AI, software engineering,
+          fintech and cybersecurity, with over 2,500 attendees in total.
         </p>
         <div class="button-row">
           <a class="btn btn-filled" href="#projects" data-i18n="hero.viewProjects">View projects</a>
@@ -198,7 +198,7 @@
             <div class="control-row">
               <div class="search-field">
                 <label class="visually-hidden" for="project-search" data-i18n="projects.searchLabel">Search projects</label>
-                <input type="search" id="project-search" placeholder="Search projects or technologies"
+                <input type="search" id="project-search" placeholder="Search by project or technology"
                        data-i18n-attr="placeholder:projects.searchPlaceholder"
                        autocomplete="off" spellcheck="false" />
                 <button type="button" class="search-clear" id="project-search-clear" aria-label="Clear search" data-i18n-attr="aria-label:projects.clearSearch" hidden>
@@ -227,8 +227,8 @@
                never left empty. -->
           <div class="project-grid" id="project-grid">
             <p class="notice">
-              My projects, and the search, filters and sorting for them, need JavaScript.
-              Turn it on and reload to see them, or email me at asemst2017@gmail.com.
+              The project list needs JavaScript. Turn it on and reload the page,
+              or email me at asemst2017@gmail.com.
             </p>
           </div>
 
@@ -273,14 +273,14 @@
 
             <!-- Hidden by js/github.js when it starts. Stays only if
                  JavaScript is off or the script fails. -->
-            <p class="notice" id="github-fallback">My repositories load live from GitHub with JavaScript.
-              Turn it on and reload, or visit my profile below.</p>
+            <p class="notice" id="github-fallback">The repository list needs JavaScript.
+              Turn it on and reload the page, or visit my GitHub profile below.</p>
           </div>
           <p class="panel-note">
-            <span data-i18n="github.noteBefore">Fetched from the public</span>
+            <span data-i18n="github.noteBefore">This list comes from the public</span>
             <a href="https://docs.github.com/en/rest" rel="noopener" lang="en">GitHub REST API</a>
-            <span data-i18n="github.noteAfter">and saved in your browser for 10 minutes.</span>
-            <a href="https://github.com/AsemSM" rel="noopener" data-i18n="github.profile">See my GitHub profile</a><span data-i18n="common.fullStop">.</span>
+            <span data-i18n="github.noteAfter">and is saved in your browser for 10 minutes.</span>
+            <a href="https://github.com/AsemSM" rel="noopener" data-i18n="github.profile">Visit my GitHub profile</a><span data-i18n="common.fullStop">.</span>
           </p>
         </div>
       </section>
@@ -318,10 +318,10 @@
 
             <!-- Hidden by js/hijri.js when it starts. Stays only if
                  JavaScript is off or the script fails. -->
-            <p id="hijri-fallback">Today&rsquo;s Hijri date is converted live with JavaScript. Turn it on and reload to see it.</p>
+            <p id="hijri-fallback">Today&rsquo;s Hijri date needs JavaScript. Turn it on and reload the page to see it.</p>
           </div>
           <p class="panel-note">
-            <span data-i18n="today.noteBefore">Converted live from your device&rsquo;s date by the free</span>
+            <span data-i18n="today.noteBefore">Your device&rsquo;s date is converted to Hijri by the free</span>
             <a href="https://aladhan.com/islamic-calendar-api" rel="noopener" lang="en">Aladhan</a>
             <span data-i18n="today.noteAfter">public API.</span>
           </p>
@@ -338,8 +338,7 @@
           <div class="contact-layout">
             <div>
               <p class="measure" data-i18n="contact.intro">
-                Have a project, an idea, or just want to say hi? Send a message, or email me
-                directly.
+                If you have a question or an idea for a project, email me.
               </p>
               <a class="email-link" href="mailto:asemst2017@gmail.com">asemst2017@gmail.com</a>
             </div>
@@ -373,9 +372,8 @@
               <div class="form-success" id="contact-success" tabindex="-1" hidden>
                 <p class="form-success-title" id="contact-success-title"></p>
                 <p>
-                  <span data-i18n="contact.demoBefore">This form is a front end demo, so nothing was sent. To reach me, email</span>
-                  <a href="mailto:asemst2017@gmail.com">asemst2017@gmail.com</a>
-                  <span data-i18n="contact.demoAfter">directly.</span>
+                  <span data-i18n="contact.demoBefore">This form is only a demo, so your message wasn&rsquo;t sent. To reach me, email</span>
+                  <a href="mailto:asemst2017@gmail.com">asemst2017@gmail.com</a><span data-i18n="contact.demoAfter">.</span>
                 </p>
               </div>
             </form>
@@ -391,7 +389,7 @@
       <p data-i18n="footer.copyright">&copy; 2026 Asim Asiri</p>
       <!-- Filled and shown by js/timer.js; hidden if the script fails. -->
       <p class="visit-timer" id="visit-timer" hidden>
-        <span data-i18n="footer.timer">Time on this page:</span> <time id="visit-time" datetime="PT0S">0s</time>
+        <span data-i18n="footer.timer">Time spent on this page:</span> <time id="visit-time" datetime="PT0S">0s</time>
       </p>
       <p data-i18n="footer.course">SWE 363 Assignment 4</p>
     </div>

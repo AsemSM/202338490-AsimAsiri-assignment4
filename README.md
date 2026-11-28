@@ -102,7 +102,7 @@ The site is served by GitHub Pages straight from the `main` branch. To do the sa
 | Filters and sort | Press Games, then search `godot`. Change Sort. | Only Abra-Ca-Burger. Featured keeps my order, Newest puts 2026 first, A to Z sorts by name. |
 | Empty state | Search `xyz`. | "No projects match "xyz"." and a button to show all projects. |
 | GitHub | Scroll to GitHub. | A card per public repository with its description, language and when it was last updated. Press a card to open it. |
-| GitHub saved copy | Reload within 10 minutes. | The list appears at once: "Saved copy from 2 minutes ago". No request is sent to GitHub. |
+| GitHub saved copy | Reload within 10 minutes. | The list appears at once: "This is a copy saved 2 minutes ago.". No request is sent to GitHub. |
 | GitHub offline | After it has loaded once, open DevTools (F12), Network tab, choose Offline, press Refresh. | The saved list stays, with a red-edged line saying how old it is and why it could not be updated. |
 | Today | Scroll to Today. | Today's Hijri date in both languages. |
 | Contact | Press Send message empty, then with `abc` as the email and `hi` as the message. | A message under each wrong field, the cursor on the first one, and a notice saying how many need fixing. A valid form says thank you and that nothing was actually sent. |

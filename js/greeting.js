@@ -49,8 +49,8 @@ function validateName(name) {
  * @returns {string}
  */
 function nameMessage(problem, name) {
-  if (problem === "empty") return UI.t("visitor.empty", "Please enter your name.");
-  return UI.t("visitor.long", "Keep it to {max} characters or fewer (this is {count}).",
+  if (problem === "empty") return UI.t("visitor.empty", "Enter your name first.");
+  return UI.t("visitor.long", "Names can be up to {max} characters. This one has {count}.",
     { max: UI.number(NAME_MAX), count: UI.number(name.length) });
 }
 
@@ -81,7 +81,9 @@ UI.init("greeting", function () {
   function render() {
     const hello = getGreeting(new Date().getHours());
     // textContent, never innerHTML: a typed "<b>" shows as text.
-    greetingEl.textContent = name ? hello + UI.t("common.comma", ", ") + name : hello;
+    greetingEl.textContent = name
+      ? UI.t("greeting.withName", "{hello}, {name}", { hello: hello, name: name })
+      : hello;
 
     if (!form || !saved) return;   // greeting alone still works
     form.hidden = Boolean(name);
@@ -128,7 +130,7 @@ UI.init("greeting", function () {
     clearButton.focus();
 
     if (UI.save(NAME_KEY, name)) {
-      UI.toast(UI.t("visitor.saved", "Saved. Hi, {name}.", { name: name }), "success");
+      UI.toast(UI.t("visitor.saved", "Hi, {name}. Your name is saved.", { name: name }), "success");
     } else {
       UI.toast(UI.t("visitor.notSaved", "Hi, {name}. Your browser is blocking storage, " +
         "so your name won't be remembered after this visit.", { name: name }), "error");
@@ -146,10 +148,10 @@ UI.init("greeting", function () {
     input.focus();
 
     if (UI.remove(NAME_KEY)) {
-      UI.toast(UI.t("visitor.cleared", "Name cleared."), "success");
+      UI.toast(UI.t("visitor.cleared", "Your name was cleared."), "success");
     } else {
-      UI.toast(UI.t("visitor.notCleared", "Name cleared for this visit, but your browser is blocking " +
-        "storage, so a saved name may come back after a reload."), "error");
+      UI.toast(UI.t("visitor.notCleared", "Your name was cleared for this visit, but your browser is blocking " +
+        "storage, so the saved name may come back when you reload the page."), "error");
     }
   });
 });

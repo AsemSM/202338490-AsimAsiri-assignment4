@@ -43,15 +43,15 @@ function validateContact(values) {
  * @returns {string}
  */
 function contactMessage(field, code, value) {
-  if (field === "name") return UI.t("contact.nameEmpty", "Please enter your name.");
+  if (field === "name") return UI.t("contact.nameEmpty", "Enter your name.");
   if (field === "email") {
     return code === "empty"
-      ? UI.t("contact.emailEmpty", "Please enter your email address.")
-      : UI.t("contact.emailInvalid", "That doesn't look like an email address. Check it has an @ and a domain, like name@example.com.");
+      ? UI.t("contact.emailEmpty", "Enter your email address.")
+      : UI.t("contact.emailInvalid", "This email address isn't valid. Use the format name@example.com.");
   }
   return code === "empty"
-    ? UI.t("contact.messageEmpty", "Please write a message.")
-    : UI.t("contact.messageShort", "Your message needs at least {min} characters (it has {count}).",
+    ? UI.t("contact.messageEmpty", "Write your message.")
+    : UI.t("contact.messageShort", "Your message must be at least {min} characters. It has {count}.",
       { min: UI.number(MESSAGE_MIN), count: UI.number(value.trim().length) });
 }
 
@@ -116,9 +116,12 @@ UI.init("contact", function () {
       // A confirmation from an earlier send no longer applies.
       success.hidden = true;
       form.elements[wrong[0]].focus();
-      UI.toast(wrong.length === 1
-        ? UI.t("contact.fixOne", "1 field needs fixing.")
-        : UI.t("contact.fixMany", "{count} fields need fixing.", { count: UI.number(wrong.length) }), "error");
+      // Arabic has a dual form, so two fields get their own sentence.
+      let summary;
+      if (wrong.length === 1) summary = UI.t("contact.fixOne", "One field needs fixing.");
+      else if (wrong.length === 2) summary = UI.t("contact.fixTwo", "Two fields need fixing.");
+      else summary = UI.t("contact.fixMany", "{count} fields need fixing.", { count: UI.number(wrong.length) });
+      UI.toast(summary, "error");
       return;
     }
 

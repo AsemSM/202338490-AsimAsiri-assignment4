@@ -124,10 +124,10 @@
       const next = UI.lang() === "ar" ? "en" : "ar";
       UI.setLanguage(next);
       if (UI.save(KEY, next)) {
-        UI.toast(UI.t("lang.on", "English is on."), "success");
+        UI.toast(UI.t("lang.on", "The page is now in English."), "success");
       } else {
         UI.toast(UI.t("lang.notSaved",
-          "English is on, but it could not be saved. Your browser is blocking storage, so it resets when you reload."), "error");
+          "The page is now in English, but your browser is blocking storage, so this choice will reset when you reload the page."), "error");
       }
     });
   });

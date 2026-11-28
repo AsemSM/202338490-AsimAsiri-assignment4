@@ -71,13 +71,13 @@ const Theme = (function () {
       updateButton(button);
 
       const on = next === "light"
-        ? UI.t("theme.lightOn", "Light theme on.")
-        : UI.t("theme.darkOn", "Dark theme on.");
+        ? UI.t("theme.lightOn", "Light theme is on.")
+        : UI.t("theme.darkOn", "Dark theme is on.");
       if (saved) {
         UI.toast(on, "success");
       } else {
         UI.toast(on + " " + UI.t("theme.notSaved",
-          "It could not be saved: your browser is blocking storage, so it resets when you reload."), "error");
+          "Your browser is blocking storage, so this choice will reset when you reload the page."), "error");
       }
     });
 
