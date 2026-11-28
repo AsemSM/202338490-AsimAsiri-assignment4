@@ -20,8 +20,13 @@
    12. Contact         form, field errors, confirmation
    13. Footer
    14. Feedback        notices and toasts
-   15. Responsive      tablet (900px), phone (560px), small phone (380px)
-   16. Reduced motion
+   15. Arabic          start-up guard, type adjustments for Arabic
+   16. Responsive      tablet (900px), phone (560px), small phone (380px)
+   17. Reduced motion
+
+   Directions use logical properties (inline-start, inline-end) rather
+   than left and right, so dir="rtl" mirrors the whole layout for Arabic
+   without a second set of rules.
 
    Every animation uses only opacity and transform, so none of them
    cause layout work while they run.
@@ -193,7 +198,7 @@ main:focus { outline: none; }
 .skip-link {
   position: absolute;
   top: var(--s3);
-  left: var(--s3);
+  inset-inline-start: var(--s3);
   z-index: 100;
   padding: var(--s2) var(--s4);
   background: var(--accent);
@@ -314,7 +319,8 @@ a { color: inherit; }
 }
 
 /* Each section is a two-column band: the section name sits in a narrow
-   left column and the content fills the right. No boxes, no panels —
+   column at the start (left in English, right in Arabic) and the content
+   fills the rest. No boxes, no panels —
    hairlines and whitespace carry the structure instead. */
 .band {
   display: grid;
@@ -381,7 +387,7 @@ a { color: inherit; }
 
 /* Divider between adjacent items only, so the group has no stray edges. */
 .nav-list li + li {
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .nav-list a {
@@ -414,15 +420,16 @@ a { color: inherit; }
   border-radius: 0;
 }
 
-/* Nav and theme toggle sit together on the right. */
+/* Nav, language and theme buttons sit together at the end of the bar. */
 .masthead-actions {
   display: flex;
   align-items: center;
   gap: var(--s3);
 }
 
-/* Same surface and hairline as the nav group, so it reads as its sibling. */
-.theme-toggle {
+/* The language and theme buttons. Same surface and hairline as the nav
+   group, so they read as its siblings. */
+.icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -438,15 +445,25 @@ a { color: inherit; }
   -webkit-tap-highlight-color: transparent;
 }
 
-.theme-toggle:hover {
+.icon-button:hover {
   background: var(--surface-tint-hover);
   color: var(--ink);
 }
 
-.theme-toggle:active {
+.icon-button:active {
   background: var(--accent-tint);
   color: var(--accent);
 }
+
+/* The language button shows text, "ع" or "EN", instead of an icon. */
+.lang-toggle {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lang-toggle:lang(ar) { font-size: 1rem; }
 
 .icon {
   fill: none;
@@ -596,7 +613,7 @@ a { color: inherit; }
 /* A button that looks like an inline link. It is a button because it
    does something on the page rather than going somewhere. */
 .btn-link {
-  margin-left: var(--s1);   /* room for the focus ring after "Not Sara?" */
+  margin-inline-start: var(--s1);   /* room for the focus ring after "Not Sara?" */
   padding: 0;
   background: none;
   border: 0;
@@ -626,8 +643,8 @@ a { color: inherit; }
 }
 
 /* ---------- 9. Skills ---------- */
-/* A specification list rather than rows of pills: term on the left,
-   values on the right, separated by hairlines. */
+/* A specification list rather than rows of pills: term at the start,
+   values after it, separated by hairlines. */
 .spec {
   margin: 0;
   border-top: 1px solid var(--line-soft);
@@ -687,8 +704,8 @@ a { color: inherit; }
   transition: border-color 0.15s ease;
 }
 
-/* Room on the right for the clear button. */
-.search-field input { padding-right: 2.4rem; }
+/* Room at the end of the field for the clear button. */
+.search-field input { padding-inline-end: 2.4rem; }
 
 .search-field input:hover,
 .sort-field select:hover { border-color: var(--ink-faint); }
@@ -699,7 +716,7 @@ a { color: inherit; }
 .search-clear {
   position: absolute;
   top: 50%;
-  right: var(--s2);
+  inset-inline-end: var(--s2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -819,7 +836,7 @@ a { color: inherit; }
   color: var(--ink-dim);
 }
 
-/* Event and result on the left, year on the right. */
+/* Event and result at the start, year at the end. */
 .project-top {
   display: flex;
   justify-content: space-between;
@@ -1050,7 +1067,7 @@ a { color: inherit; }
 /* An old copy shown because GitHub failed: same text, a warning edge. */
 .github-source.is-warning {
   padding: var(--s3) var(--s4);
-  border-left: 3px solid var(--error);
+  border-inline-start: 3px solid var(--error);
   background: var(--error-bg);
   color: var(--ink);
 }
@@ -1065,7 +1082,9 @@ a { color: inherit; }
   border-radius: var(--radius);
 }
 
-.today-en {
+/* The large line is in the page's language, the smaller one in the other
+   language. js/hijri.js gives each line its own lang and dir. */
+.today-main {
   color: var(--ink);
   font-size: 1.25rem;
   font-weight: 650;
@@ -1073,16 +1092,18 @@ a { color: inherit; }
   letter-spacing: -0.01em;
 }
 
-/* dir="rtl" is set in the HTML. Aligned to the panel's left edge, like
-   the English line above it, while the text itself still runs right to
-   left. */
-.today-ar {
+/* The second line's text runs in its own direction, but the line is
+   aligned to the same edge as the large line above it: left on the
+   English page, right on the Arabic one. */
+.today-alt {
   align-self: stretch;
   color: var(--ink-dim);
   font-size: 1.125rem;
   line-height: 1.6;
   text-align: left;
 }
+
+:root[dir="rtl"] .today-alt { text-align: right; }
 
 .today-greg {
   color: var(--ink-faint);
@@ -1222,7 +1243,7 @@ a { color: inherit; }
    so it never blocks the page beneath it. */
 .toast-region {
   position: fixed;
-  right: var(--s5);
+  inset-inline-end: var(--s5);
   bottom: var(--s5);
   z-index: 50;
   display: flex;
@@ -1238,7 +1259,7 @@ a { color: inherit; }
   background: var(--bg-raised);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--ink-faint);
+  border-inline-start: 3px solid var(--ink-faint);
   border-radius: var(--radius);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -1269,7 +1290,38 @@ a { color: inherit; }
   to { opacity: 0; transform: translateY(8px); }
 }
 
-/* ---------- 15. Responsive ---------- */
+/* ---------- 15. Arabic ---------- */
+/* Set by the inline script in the <head> when the page will start in
+   Arabic, and removed by js/i18n.js once the text is swapped, so the
+   English page never flashes first. The script also removes it after 2 s,
+   so the page cannot stay hidden if js/i18n.js fails. */
+.lang-pending body { opacity: 0; }
+
+/* Arabic letters join, so the tracking used for Latin headings would pull
+   them apart. :lang(ar) matches anything inside lang="ar", but not the
+   English islands (repository names, technologies) marked lang="en". */
+h1:lang(ar),
+h2:lang(ar),
+h3:lang(ar),
+.label:lang(ar),
+.wordmark:lang(ar),
+.project-meta:lang(ar),
+.today-main:lang(ar) { letter-spacing: 0; }
+
+/* Arabic has taller letter shapes and dots below the line, so the very
+   tight heading line height used for English would clip or crowd it. */
+h1:lang(ar) { line-height: 1.3; }
+
+/* Small uppercase labels are tiny in Arabic, which has no capitals to
+   carry them, so they are a little larger. */
+.label:lang(ar),
+.project-meta:lang(ar) { font-size: 0.8125rem; }
+
+/* Arabic has no italic: browsers slant the letters, which reads as a
+   rendering fault. The faint colour alone marks the missing description. */
+.repo-desc.is-empty:lang(ar) { font-style: normal; }
+
+/* ---------- 16. Responsive ---------- */
 
 /* Tablet: drop the narrow label column, stack the two-column layouts. */
 @media (max-width: 900px) {
@@ -1369,8 +1421,7 @@ a { color: inherit; }
   /* Toasts span the screen with a gutter, instead of a narrow box in
      the corner. */
   .toast-region {
-    left: var(--s4);
-    right: var(--s4);
+    inset-inline: var(--s4);
     bottom: var(--s4);
     align-items: stretch;
     max-width: none;
@@ -1389,7 +1440,7 @@ a { color: inherit; }
 
   .masthead-actions { gap: var(--s2); }
 
-  .theme-toggle {
+  .icon-button {
     width: 32px;
     height: 32px;
   }
@@ -1400,7 +1451,15 @@ a { color: inherit; }
   .nav-list a { padding-inline: 0.4rem; }
 }
 
-/* ---------- 16. Reduced motion ---------- */
+/* Under 360px the nav and the two buttons need the whole bar (about
+   340px, plus room for a desktop scrollbar), so the wordmark goes. It only
+   links to About, which the nav also does. */
+@media (max-width: 359px) {
+  .wordmark { display: none; }
+  .masthead .container { justify-content: center; }
+}
+
+/* ---------- 17. Reduced motion ---------- */
 /* Movement is removed and everything is shown at once. Colour changes
    still happen, just instantly. The one exception is the spinner, which
    is slowed rather than stopped. */

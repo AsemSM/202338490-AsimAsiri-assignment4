@@ -45,7 +45,9 @@ const Theme = (function () {
 
   /** Updates the button's label to say what pressing it will do. */
   function updateButton(button) {
-    const label = "Switch to " + other(current()) + " theme";
+    const label = other(current()) === "light"
+      ? UI.t("theme.toLight", "Switch to light theme")
+      : UI.t("theme.toDark", "Switch to dark theme");
     button.setAttribute("aria-label", label);
     button.title = label;
   }
@@ -60,6 +62,7 @@ const Theme = (function () {
 
     updateButton(button);
     button.hidden = false;
+    UI.onLanguageChange(function () { updateButton(button); });
 
     button.addEventListener("click", function () {
       const next = other(current());
@@ -67,12 +70,14 @@ const Theme = (function () {
       chosen = true;
       updateButton(button);
 
-      const name = next === "light" ? "Light" : "Dark";
+      const on = next === "light"
+        ? UI.t("theme.lightOn", "Light theme on.")
+        : UI.t("theme.darkOn", "Dark theme on.");
       if (saved) {
-        UI.toast(name + " theme on.", "success");
+        UI.toast(on, "success");
       } else {
-        UI.toast(name + " theme on, but it could not be saved. " +
-                 "Your browser is blocking storage, so it resets when you reload.", "error");
+        UI.toast(on + " " + UI.t("theme.notSaved",
+          "It could not be saved: your browser is blocking storage, so it resets when you reload."), "error");
       }
     });
 

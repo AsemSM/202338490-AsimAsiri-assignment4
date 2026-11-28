@@ -21,6 +21,18 @@
       var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
       var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
       document.documentElement.setAttribute("data-theme", theme);
+
+      // Language: the same choice js/i18n.js makes. If it will be Arabic,
+      // the page is hidden until that script has swapped the text, so the
+      // English version never flashes first. The timeout shows the page
+      // anyway if the script fails to run.
+      var lang = null;
+      try { lang = localStorage.getItem("lang"); } catch (e) { /* storage unavailable */ }
+      var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      if (lang === "ar" || (lang !== "en" && first.toLowerCase().indexOf("ar") === 0)) {
+        document.documentElement.classList.add("lang-pending");
+        setTimeout(function () { document.documentElement.classList.remove("lang-pending"); }, 2000);
+      }
     })();
   </script>
 
@@ -35,25 +47,28 @@
 <body>
 
   <!-- First item in the tab order. Off screen until it receives focus. -->
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
   <!-- Masthead: flush to the top edge, one hairline underneath -->
   <header class="masthead">
     <div class="container">
-      <a class="wordmark" href="#about">Asim</a>
+      <a class="wordmark" href="#about" data-i18n="wordmark">Asim</a>
       <div class="masthead-actions">
-        <nav aria-label="Main navigation">
+        <nav aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
           <ul class="nav-list">
-            <li><a href="#about">About</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="#about" data-i18n="nav.about">About</a></li>
+            <li><a href="#skills" data-i18n="nav.skills">Skills</a></li>
+            <li><a href="#projects" data-i18n="nav.projects">Projects</a></li>
+            <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
           </ul>
         </nav>
+        <!-- Language switch. Hidden until js/i18n.js starts. It shows the
+             language a press switches to, written in that language. -->
+        <button type="button" class="icon-button lang-toggle" id="lang-toggle" hidden></button>
         <!-- Hidden until js/theme.js starts, so it never shows as a dead
              button. The label is set by the script to say what a press does.
              The icon shown is the theme the button switches to. -->
-        <button type="button" class="theme-toggle" id="theme-toggle" hidden>
+        <button type="button" class="icon-button theme-toggle" id="theme-toggle" hidden>
           <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
@@ -74,43 +89,46 @@
       <div class="hero-text">
         <!-- The first words are replaced by js/greeting.js based on local time
              and, once saved, the visitor's name -->
-        <p class="status"><span id="greeting">Hello</span> — welcome to my portfolio</p>
+        <!-- One inner span, so the status line's flex gap sits only between
+             the dot and the text, not inside the sentence. -->
+        <p class="status"><span><span id="greeting">Hello</span><span data-i18n="hero.welcome"> — welcome to my portfolio</span></span></p>
 
         <!-- Personal greeting. js/greeting.js shows exactly one of these two:
              the form when no name is saved, the saved line when one is.
              Both start hidden so neither appears if the script fails.
              Ids are prefixed "visitor-" to stay distinct from the contact form. -->
         <form class="name-form" id="visitor-form" novalidate hidden>
-          <label class="visually-hidden" for="visitor-name">Your name</label>
+          <label class="visually-hidden" for="visitor-name" data-i18n="visitor.label">Your name</label>
           <div class="name-form-row">
             <input type="text" id="visitor-name" name="visitor-name"
                    placeholder="Your name" autocomplete="given-name"
-                   aria-describedby="visitor-name-error" />
-            <button type="submit" class="btn-small">Save</button>
+                   aria-describedby="visitor-name-error"
+                   data-i18n-attr="placeholder:visitor.label" />
+            <button type="submit" class="btn-small" data-i18n="visitor.save">Save</button>
           </div>
           <p class="field-error" id="visitor-name-error" hidden></p>
         </form>
         <p class="name-saved" id="visitor-saved" hidden>
-          Not <span id="visitor-saved-name"></span>?
-          <button type="button" class="btn-link" id="visitor-clear">Clear name</button>
+          <span data-i18n="visitor.not">Not</span> <span id="visitor-saved-name"></span><span data-i18n="visitor.question">?</span>
+          <button type="button" class="btn-link" id="visitor-clear" data-i18n="visitor.clear">Clear name</button>
         </p>
 
-        <h1>I build things, then figure out the rest.</h1>
-        <p class="lede measure">
+        <h1 data-i18n="hero.title">I build things, then figure out the rest.</h1>
+        <p class="lede measure" data-i18n="hero.intro">
           I'm a software engineering student at KFUPM (Class of 2027), focused on agentic AI
           and full stack development, with hands-on experience across AI product building,
           game development, and data projects.
         </p>
-        <p class="lede measure">
+        <p class="lede measure" data-i18n="hero.outside">
           Outside of coursework I do graphic design and photography, and I help run KFUPM's
           Computer Club, where I've organized 35+ events across AI, software engineering,
           fintech and cybersecurity for 2,500+ attendees.
         </p>
         <div class="button-row">
-          <a class="btn btn-filled" href="#projects">View projects</a>
+          <a class="btn btn-filled" href="#projects" data-i18n="hero.viewProjects">View projects</a>
           <!-- `download` asks the browser to save the file rather than open it -->
-          <a class="btn-text" href="assets/Asim-CV.pdf" download>Download CV</a>
-          <a class="btn-text" href="#contact">Get in touch</a>
+          <a class="btn-text" href="assets/Asim-CV.pdf" download data-i18n="hero.cv">Download CV</a>
+          <a class="btn-text" href="#contact" data-i18n="hero.contact">Get in touch</a>
         </div>
       </div>
       <!-- WebP is about half the size of the JPEG (26 KB against 50 KB) at
@@ -128,7 +146,8 @@
                 sizes="(max-width: 600px) calc(100vw - 32px), 580px" />
         <img src="assets/images/profile.jpg"
              alt="Asim Asiri in a white thobe and event lanyard, working on a laptop at a shared table, with other participants and a presentation screen in the background"
-             width="900" height="600" fetchpriority="high" />
+             width="900" height="600" fetchpriority="high"
+             data-i18n-attr="alt:hero.photoAlt" />
       </picture>
     </section>
 
@@ -137,29 +156,29 @@
       <!-- Skills: a specification list, not rows of pills -->
       <section id="skills" class="band" data-reveal>
         <div class="band-label">
-          <p class="label">01</p>
-          <h2>Skills</h2>
+          <p class="label" data-i18n="skills.number">01</p>
+          <h2 data-i18n="nav.skills">Skills</h2>
         </div>
         <div class="band-body">
           <dl class="spec">
             <div class="spec-row">
-              <dt>Languages</dt>
+              <dt data-i18n="skills.languages">Languages</dt>
               <dd>Python · Java · C · JavaScript · TypeScript · Lua</dd>
             </div>
             <div class="spec-row">
-              <dt>Frameworks &amp; engines</dt>
+              <dt data-i18n="skills.frameworks">Frameworks &amp; engines</dt>
               <dd>React · Node.js · Unity · Godot · Electron · TensorFlow · PyTorch</dd>
             </div>
             <div class="spec-row">
-              <dt>AI &amp; machine learning</dt>
-              <dd>Machine learning · Deep learning · Neural networks · Agentic AI · Prompt engineering</dd>
+              <dt data-i18n="skills.ai">AI &amp; machine learning</dt>
+              <dd data-i18n="skills.aiList">Machine learning · Deep learning · Neural networks · Agentic AI · Prompt engineering</dd>
             </div>
             <div class="spec-row">
-              <dt>Design</dt>
+              <dt data-i18n="skills.design">Design</dt>
               <dd>Figma · Adobe Illustrator · Photoshop</dd>
             </div>
             <div class="spec-row">
-              <dt>Tools</dt>
+              <dt data-i18n="skills.tools">Tools</dt>
               <dd>Git · GitHub · SQLite</dd>
             </div>
           </dl>
@@ -169,8 +188,8 @@
       <!-- Projects: cards are built by js/projects.js from the list in js/data.js -->
       <section id="projects" class="band" data-reveal>
         <div class="band-label">
-          <p class="label">02</p>
-          <h2>Projects</h2>
+          <p class="label" data-i18n="projects.number">02</p>
+          <h2 data-i18n="nav.projects">Projects</h2>
         </div>
         <div class="band-body">
           <!-- Search, filters and sort. Hidden until js/projects.js has the
@@ -178,27 +197,28 @@
           <div class="project-controls" id="project-controls" hidden>
             <div class="control-row">
               <div class="search-field">
-                <label class="visually-hidden" for="project-search">Search projects</label>
+                <label class="visually-hidden" for="project-search" data-i18n="projects.searchLabel">Search projects</label>
                 <input type="search" id="project-search" placeholder="Search projects or technologies"
+                       data-i18n-attr="placeholder:projects.searchPlaceholder"
                        autocomplete="off" spellcheck="false" />
-                <button type="button" class="search-clear" id="project-search-clear" aria-label="Clear search" hidden>
+                <button type="button" class="search-clear" id="project-search-clear" aria-label="Clear search" data-i18n-attr="aria-label:projects.clearSearch" hidden>
                   <svg class="icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
                     <path d="M18 6 6 18M6 6l12 12" />
                   </svg>
                 </button>
               </div>
               <div class="sort-field">
-                <label class="label" for="project-sort">Sort</label>
+                <label class="label" for="project-sort" data-i18n="projects.sort">Sort</label>
                 <select id="project-sort">
-                  <option value="featured">Featured</option>
-                  <option value="newest">Newest</option>
-                  <option value="alphabetical">A to Z</option>
+                  <option value="featured" data-i18n="projects.sortFeatured">Featured</option>
+                  <option value="newest" data-i18n="projects.sortNewest">Newest</option>
+                  <option value="alphabetical" data-i18n="projects.sortAlpha">A to Z</option>
                 </select>
               </div>
             </div>
             <!-- Buttons are generated from PROJECT_TOPICS in js/data.js.
                  aria-pressed carries both the state and the styling. -->
-            <div class="filter-group" id="project-filters" role="group" aria-label="Filter projects by topic"></div>
+            <div class="filter-group" id="project-filters" role="group" aria-label="Filter projects by topic" data-i18n-attr="aria-label:projects.filterLabel"></div>
             <p class="result-count" id="project-count" role="status" aria-live="polite"></p>
           </div>
 
@@ -214,7 +234,7 @@
 
           <div class="empty-state" id="project-empty" hidden>
             <p id="project-empty-message"></p>
-            <button type="button" class="btn-small" id="project-reset">Show all projects</button>
+            <button type="button" class="btn-small" id="project-reset" data-i18n="projects.reset">Show all projects</button>
           </div>
 
         </div>
@@ -225,7 +245,7 @@
            start hidden, so nothing half-built shows if the script fails. -->
       <section id="github" class="band" data-reveal>
         <div class="band-label">
-          <p class="label">03</p>
+          <p class="label" data-i18n="github.number">03</p>
           <h2>GitHub</h2>
         </div>
         <div class="band-body">
@@ -233,22 +253,22 @@
 
             <div class="panel-state panel-loading" id="github-loading" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <p>Loading repositories from GitHub&hellip;</p>
+              <p data-i18n="github.loading">Loading repositories from GitHub&hellip;</p>
             </div>
 
             <div class="panel-state" id="github-result" hidden>
               <div class="github-head">
                 <p class="github-count" id="github-count"></p>
-                <button type="button" class="btn-small" id="github-refresh">Refresh</button>
+                <button type="button" class="btn-small" id="github-refresh" data-i18n="common.refresh">Refresh</button>
               </div>
               <ul class="repo-list" id="github-list"></ul>
               <p class="github-source" id="github-source"></p>
             </div>
 
             <div class="panel-state panel-error" id="github-error" hidden>
-              <p class="panel-error-title">Couldn&rsquo;t load my GitHub repositories</p>
+              <p class="panel-error-title" data-i18n="github.errorTitle">Couldn&rsquo;t load my GitHub repositories</p>
               <p id="github-error-message"></p>
-              <button type="button" class="btn-small" id="github-retry">Try again</button>
+              <button type="button" class="btn-small" id="github-retry" data-i18n="common.retry">Try again</button>
             </div>
 
             <!-- Hidden by js/github.js when it starts. Stays only if
@@ -257,9 +277,10 @@
               Turn it on and reload, or visit my profile below.</p>
           </div>
           <p class="panel-note">
-            Fetched from the public <a href="https://docs.github.com/en/rest" rel="noopener">GitHub REST API</a>
-            and saved in your browser for 10 minutes.
-            <a href="https://github.com/AsemSM" rel="noopener">See my GitHub profile</a>.
+            <span data-i18n="github.noteBefore">Fetched from the public</span>
+            <a href="https://docs.github.com/en/rest" rel="noopener" lang="en">GitHub REST API</a>
+            <span data-i18n="github.noteAfter">and saved in your browser for 10 minutes.</span>
+            <a href="https://github.com/AsemSM" rel="noopener" data-i18n="github.profile">See my GitHub profile</a><span data-i18n="common.fullStop">.</span>
           </p>
         </div>
       </section>
@@ -269,28 +290,30 @@
            start hidden, so nothing half-built shows if the script fails. -->
       <section id="today" class="band" data-reveal>
         <div class="band-label">
-          <p class="label">04</p>
-          <h2>Today</h2>
+          <p class="label" data-i18n="today.number">04</p>
+          <h2 data-i18n="today.title">Today</h2>
         </div>
         <div class="band-body">
           <div class="today-panel" aria-live="polite" aria-busy="false" id="hijri-panel">
 
             <div class="panel-state panel-loading" id="hijri-loading" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <p>Converting today&rsquo;s date&hellip;</p>
+              <p data-i18n="today.loading">Converting today&rsquo;s date&hellip;</p>
             </div>
 
             <div class="panel-state" id="hijri-result" hidden>
-              <p class="today-en" id="hijri-en"></p>
-              <p class="today-ar" id="hijri-ar" lang="ar" dir="rtl"></p>
+              <!-- js/hijri.js fills both lines: the page's language on the
+                   large line, the other language on the smaller one. -->
+              <p class="today-main" id="hijri-main"></p>
+              <p class="today-alt" id="hijri-alt"></p>
               <p class="today-greg" id="hijri-greg"></p>
-              <button type="button" class="btn-small" id="hijri-refresh">Refresh</button>
+              <button type="button" class="btn-small" id="hijri-refresh" data-i18n="common.refresh">Refresh</button>
             </div>
 
             <div class="panel-state panel-error" id="hijri-error" hidden>
-              <p class="panel-error-title">Couldn&rsquo;t load today&rsquo;s Hijri date</p>
+              <p class="panel-error-title" data-i18n="today.errorTitle">Couldn&rsquo;t load today&rsquo;s Hijri date</p>
               <p id="hijri-error-message"></p>
-              <button type="button" class="btn-small" id="hijri-retry">Try again</button>
+              <button type="button" class="btn-small" id="hijri-retry" data-i18n="common.retry">Try again</button>
             </div>
 
             <!-- Hidden by js/hijri.js when it starts. Stays only if
@@ -298,8 +321,9 @@
             <p id="hijri-fallback">Today&rsquo;s Hijri date is converted live with JavaScript. Turn it on and reload to see it.</p>
           </div>
           <p class="panel-note">
-            Converted live from your device&rsquo;s date by the free
-            <a href="https://aladhan.com/islamic-calendar-api" rel="noopener">Aladhan</a> public API.
+            <span data-i18n="today.noteBefore">Converted live from your device&rsquo;s date by the free</span>
+            <a href="https://aladhan.com/islamic-calendar-api" rel="noopener" lang="en">Aladhan</a>
+            <span data-i18n="today.noteAfter">public API.</span>
           </p>
         </div>
       </section>
@@ -307,13 +331,13 @@
       <!-- Contact: front end only, the form does not submit anywhere -->
       <section id="contact" class="band" data-reveal>
         <div class="band-label">
-          <p class="label">05</p>
-          <h2>Contact</h2>
+          <p class="label" data-i18n="contact.number">05</p>
+          <h2 data-i18n="nav.contact">Contact</h2>
         </div>
         <div class="band-body">
           <div class="contact-layout">
             <div>
-              <p class="measure">
+              <p class="measure" data-i18n="contact.intro">
                 Have a project, an idea, or just want to say hi? Send a message, or email me
                 directly.
               </p>
@@ -325,32 +349,33 @@
                  at its error with aria-describedby. -->
             <form class="contact-form" id="contact-form" action="#" method="post" novalidate>
               <div class="field">
-                <label class="label" for="name">Name</label>
+                <label class="label" for="name" data-i18n="contact.name">Name</label>
                 <input type="text" id="name" name="name" autocomplete="name" required
                        aria-describedby="name-error" />
                 <p class="field-error" id="name-error" hidden></p>
               </div>
               <div class="field">
-                <label class="label" for="email">Email</label>
+                <label class="label" for="email" data-i18n="contact.email">Email</label>
                 <input type="email" id="email" name="email" autocomplete="email" required
                        aria-describedby="email-error" />
                 <p class="field-error" id="email-error" hidden></p>
               </div>
               <div class="field">
-                <label class="label" for="message">Message</label>
+                <label class="label" for="message" data-i18n="contact.message">Message</label>
                 <textarea id="message" name="message" rows="5" required
                           aria-describedby="message-error"></textarea>
                 <p class="field-error" id="message-error" hidden></p>
               </div>
-              <button type="submit" class="btn btn-filled">Send message</button>
+              <button type="submit" class="btn btn-filled" data-i18n="contact.send">Send message</button>
 
               <!-- Shown after a valid submission. tabindex="-1" so focus can
                    move here once the form is reset. -->
               <div class="form-success" id="contact-success" tabindex="-1" hidden>
                 <p class="form-success-title" id="contact-success-title"></p>
                 <p>
-                  This form is a front end demo, so nothing was sent. To reach me,
-                  email <a href="mailto:asemst2017@gmail.com">asemst2017@gmail.com</a> directly.
+                  <span data-i18n="contact.demoBefore">This form is a front end demo, so nothing was sent. To reach me, email</span>
+                  <a href="mailto:asemst2017@gmail.com">asemst2017@gmail.com</a>
+                  <span data-i18n="contact.demoAfter">directly.</span>
                 </p>
               </div>
             </form>
@@ -363,12 +388,12 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; 2026 Asim Asiri</p>
+      <p data-i18n="footer.copyright">&copy; 2026 Asim Asiri</p>
       <!-- Filled and shown by js/timer.js; hidden if the script fails. -->
       <p class="visit-timer" id="visit-timer" hidden>
-        Time on this page: <time id="visit-time" datetime="PT0S">0s</time>
+        <span data-i18n="footer.timer">Time on this page:</span> <time id="visit-time" datetime="PT0S">0s</time>
       </p>
-      <p>SWE 363 Assignment 3</p>
+      <p data-i18n="footer.course">SWE 363 Assignment 4</p>
     </div>
   </footer>
 
@@ -380,7 +405,9 @@
        Order matters: data and shared helpers first, then one file per
        feature. `defer` keeps this order and runs them after parsing. -->
   <script src="js/data.js" defer></script>
+  <script src="js/strings.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/i18n.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/greeting.js" defer></script>
   <script src="js/projects.js" defer></script>

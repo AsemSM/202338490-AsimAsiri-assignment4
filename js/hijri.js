@@ -12,7 +12,8 @@
 const HIJRI_API = "https://api.aladhan.com/v1/gToH/";
 const HIJRI_TIMEOUT = 8000;   // ms before the request is abandoned
 
-// Messages for each kind of failure. Keys are UI.RequestError kinds.
+// English messages for each kind of failure. Keys are UI.RequestError
+// kinds; the Arabic is under "hijri.<kind>" in js/strings.js.
 const HIJRI_MESSAGES = {
   offline: "Your device is offline. Connect to the internet, then try again.",
   timeout: "The date service took more than 8 seconds to answer. It may be busy, so try again in a moment.",
@@ -55,6 +56,22 @@ function arabicDigits(value) {
 }
 
 /**
+ * The Hijri date as one line in English or Arabic. English names and
+ * spellings are the API's own transliterations. A no-break space keeps
+ * the era marker on the year's line.
+ * @param {object} hijri
+ * @param {"en"|"ar"} lang
+ * @returns {string}
+ */
+function hijriLine(hijri, lang) {
+  if (lang === "ar") {
+    return hijri.weekday.ar + "، " + arabicDigits(hijri.day) + " " +
+      hijri.month.ar + " " + arabicDigits(hijri.year) + " هـ";
+  }
+  return hijri.weekday.en + ", " + hijri.day + " " + hijri.month.en + " " + hijri.year + " AH";
+}
+
+/**
  * Requests the conversion. Resolves with the hijri object or rejects with
  * a UI.RequestError.
  * @param {Date} date
@@ -78,12 +95,16 @@ UI.init("hijri", function () {
     result: document.getElementById("hijri-result"),
     error: document.getElementById("hijri-error")
   };
-  const en = document.getElementById("hijri-en");
-  const ar = document.getElementById("hijri-ar");
+  const main = document.getElementById("hijri-main");
+  const alt = document.getElementById("hijri-alt");
   const greg = document.getElementById("hijri-greg");
   const errorMessage = document.getElementById("hijri-error-message");
   const refresh = document.getElementById("hijri-refresh");
   const retry = document.getElementById("hijri-retry");
+
+  // The last result or error, so the panel can be redrawn in the other
+  // language without asking the API again.
+  let last = null;
 
   /** Shows one state and hides the other two. */
   function setState(name) {
@@ -93,21 +114,32 @@ UI.init("hijri", function () {
     panel.setAttribute("aria-busy", String(name === "loading"));
   }
 
+  /**
+   * The page's language goes on the large line and the other language on
+   * the smaller one, each marked with its own lang and dir so the browser
+   * orders and pronounces it correctly.
+   */
   function showResult(hijri, today) {
-    // English names and spellings are the API's own transliterations.
-    // A no-break space ( ) keeps the era marker on the year's line.
-    en.textContent = hijri.weekday.en + ", " + hijri.day + " " + hijri.month.en + " " + hijri.year + " AH";
-    ar.textContent = hijri.weekday.ar + "، " + arabicDigits(hijri.day) + " " +
-      hijri.month.ar + " " + arabicDigits(hijri.year) + " هـ";
-    greg.textContent = today.toLocaleDateString("en-GB", {
+    last = { hijri: hijri, today: today };
+    const lang = UI.lang();
+    const other = lang === "ar" ? "en" : "ar";
+
+    main.textContent = hijriLine(hijri, lang);
+    main.lang = lang;
+    main.dir = lang === "ar" ? "rtl" : "ltr";
+    alt.textContent = hijriLine(hijri, other);
+    alt.lang = other;
+    alt.dir = other === "ar" ? "rtl" : "ltr";
+
+    greg.textContent = today.toLocaleDateString(UI.locale(), {
       weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
     setState("result");
   }
 
   function showError(err) {
-    console.warn("[hijri] " + err.detail);
-    errorMessage.textContent = HIJRI_MESSAGES[err.kind] || HIJRI_MESSAGES.network;
+    last = { error: err };
+    errorMessage.textContent = UI.t("hijri." + err.kind, HIJRI_MESSAGES[err.kind] || HIJRI_MESSAGES.network);
     setState("error");
   }
 
@@ -127,13 +159,23 @@ UI.init("hijri", function () {
       .catch(function (err) {
         // fetchHijri only rejects with RequestError, so anything else came
         // from formatting the reply in showResult.
-        showError(err instanceof UI.RequestError ? err : new UI.RequestError("data", String(err)));
+        const failure = err instanceof UI.RequestError ? err : new UI.RequestError("data", String(err));
+        console.warn("[hijri] " + failure.detail);
+        showError(failure);
         if (moveFocus) retry.focus();
       });
   }
 
   refresh.addEventListener("click", function () { load(true); });
   retry.addEventListener("click", function () { load(true); });
+
+  // Redraws what is showing; a load still in progress uses the new
+  // language when it finishes.
+  UI.onLanguageChange(function () {
+    if (!last || !states.loading.hidden) return;
+    if (last.error) showError(last.error);
+    else showResult(last.hijri, last.today);
+  });
 
   load(false);
 });

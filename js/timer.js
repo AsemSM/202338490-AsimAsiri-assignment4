@@ -17,8 +17,9 @@
 const TIMER_KEY = "visit-seconds";
 
 /**
- * Pure: "45s", "2m 05s", "1h 02m". Seconds are dropped once an hour has
- * passed, since they no longer matter at that scale.
+ * "45s", "2m 05s", "1h 02m" in English; the same with Arabic digits and
+ * unit letters in Arabic. Seconds are dropped once an hour has passed,
+ * since they no longer matter at that scale.
  * @param {number} totalSeconds
  * @returns {string}
  */
@@ -27,11 +28,15 @@ function formatDuration(totalSeconds) {
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
-  const pad = function (n) { return String(n).padStart(2, "0"); };
+  const h = UI.t("timer.h", "h");
+  const m = UI.t("timer.m", "m");
+  const s = UI.t("timer.s", "s");
+  const num = function (n) { return UI.number(n); };
+  const pad = function (n) { return n < 10 ? num(0) + num(n) : num(n); };
 
-  if (hours > 0) return hours + "h " + pad(minutes) + "m";
-  if (minutes > 0) return minutes + "m " + pad(seconds) + "s";
-  return seconds + "s";
+  if (hours > 0) return num(hours) + h + " " + pad(minutes) + m;
+  if (minutes > 0) return num(minutes) + m + " " + pad(seconds) + s;
+  return num(seconds) + s;
 }
 
 /**
@@ -117,6 +122,7 @@ UI.init("timer", function () {
   // Saves on reload or close too. pagehide fires where unload may not,
   // including when the page goes into the back/forward cache.
   window.addEventListener("pagehide", persist);
+  UI.onLanguageChange(paint);
 
   paint();
   if (visibleSince !== null) schedule();

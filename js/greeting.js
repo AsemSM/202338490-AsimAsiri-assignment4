@@ -10,14 +10,14 @@ const NAME_KEY = "visitorName";
 const NAME_MAX = 32;
 
 /**
- * Returns a greeting for the given hour (0-23).
+ * Returns a greeting for the given hour (0-23), in the page's language.
  * @param {number} hour
  * @returns {string}
  */
 function getGreeting(hour) {
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return UI.t("greeting.morning", "Good morning");
+  if (hour < 18) return UI.t("greeting.afternoon", "Good afternoon");
+  return UI.t("greeting.evening", "Good evening");
 }
 
 /**
@@ -31,15 +31,27 @@ function cleanName(raw) {
 
 /**
  * Checks a cleaned name. Pure, no DOM, so it is easy to reason about.
+ * Returns a code rather than a message, so the message can be written in
+ * whichever language the page is in when it is shown.
  * @param {string} name already cleaned
- * @returns {string} an error message, or "" if the name is fine
+ * @returns {""|"empty"|"long"} what is wrong, or "" if the name is fine
  */
 function validateName(name) {
-  if (name === "") return "Please enter your name.";
-  if (name.length > NAME_MAX) {
-    return "Keep it to " + NAME_MAX + " characters or fewer (this is " + name.length + ").";
-  }
+  if (name === "") return "empty";
+  if (name.length > NAME_MAX) return "long";
   return "";
+}
+
+/**
+ * The message for a validateName code.
+ * @param {"empty"|"long"} problem
+ * @param {string} name the cleaned name, for its length
+ * @returns {string}
+ */
+function nameMessage(problem, name) {
+  if (problem === "empty") return UI.t("visitor.empty", "Please enter your name.");
+  return UI.t("visitor.long", "Keep it to {max} characters or fewer (this is {count}).",
+    { max: UI.number(NAME_MAX), count: UI.number(name.length) });
 }
 
 UI.init("greeting", function () {
@@ -62,10 +74,14 @@ UI.init("greeting", function () {
   const stored = cleanName(UI.load(NAME_KEY, ""));
   if (validateName(stored) === "") name = stored;
 
+  // The code of the error on screen, kept so its message can be rewritten
+  // if the language changes while it is showing.
+  let problem = "";
+
   function render() {
     const hello = getGreeting(new Date().getHours());
     // textContent, never innerHTML: a typed "<b>" shows as text.
-    greetingEl.textContent = name ? hello + ", " + name : hello;
+    greetingEl.textContent = name ? hello + UI.t("common.comma", ", ") + name : hello;
 
     if (!form || !saved) return;   // greeting alone still works
     form.hidden = Boolean(name);
@@ -73,27 +89,33 @@ UI.init("greeting", function () {
     savedName.textContent = name;
   }
 
-  function showError(message) {
-    error.textContent = message;
+  function showError(code) {
+    problem = code;
+    error.textContent = nameMessage(code, cleanName(input.value));
     error.hidden = false;
     input.setAttribute("aria-invalid", "true");
   }
 
   function clearError() {
+    problem = "";
     error.textContent = "";
     error.hidden = true;
     input.removeAttribute("aria-invalid");
   }
 
   render();
+  UI.onLanguageChange(function () {
+    render();
+    if (problem) showError(problem);
+  });
   if (!form || !saved) return;
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     const candidate = cleanName(input.value);
-    const problem = validateName(candidate);
-    if (problem) {
-      showError(problem);
+    const code = validateName(candidate);
+    if (code) {
+      showError(code);
       input.focus();
       return;
     }
@@ -106,10 +128,10 @@ UI.init("greeting", function () {
     clearButton.focus();
 
     if (UI.save(NAME_KEY, name)) {
-      UI.toast("Saved. Hi, " + name + ".", "success");
+      UI.toast(UI.t("visitor.saved", "Saved. Hi, {name}.", { name: name }), "success");
     } else {
-      UI.toast("Hi, " + name + ". Your browser is blocking storage, " +
-               "so your name won't be remembered after this visit.", "error");
+      UI.toast(UI.t("visitor.notSaved", "Hi, {name}. Your browser is blocking storage, " +
+        "so your name won't be remembered after this visit.", { name: name }), "error");
     }
   });
 
@@ -124,10 +146,10 @@ UI.init("greeting", function () {
     input.focus();
 
     if (UI.remove(NAME_KEY)) {
-      UI.toast("Name cleared.", "success");
+      UI.toast(UI.t("visitor.cleared", "Name cleared."), "success");
     } else {
-      UI.toast("Name cleared for this visit, but your browser is blocking " +
-               "storage, so a saved name may come back after a reload.", "error");
+      UI.toast(UI.t("visitor.notCleared", "Name cleared for this visit, but your browser is blocking " +
+        "storage, so a saved name may come back after a reload."), "error");
     }
   });
 });

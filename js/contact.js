@@ -1,9 +1,10 @@
 // Contact form validation. Front end only: nothing is sent anywhere.
 //
 // validateContact() is pure: it takes the three values and returns a map of
-// field name to message, with no DOM access. The UI.init block below is the
-// only part that touches the page, so the rules can be read and checked on
-// their own.
+// field name to error code, with no DOM access. The UI.init block below is
+// the only part that touches the page, so the rules can be read and checked
+// on their own. Codes rather than messages, so a message is always written
+// in the language the page is in when it is shown.
 
 const MESSAGE_MIN = 10;
 
@@ -14,7 +15,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Checks the contact form values.
  * @param {{name: string, email: string, message: string}} values
- * @returns {Object<string, string>} field name to error message; empty if valid
+ * @returns {Object<string, string>} field name to error code
+ *   ("empty", "invalid" or "short"); empty if everything is valid
  */
 function validateContact(values) {
   const errors = {};
@@ -22,17 +24,35 @@ function validateContact(values) {
   const email = values.email.trim();
   const message = values.message.trim();
 
-  if (name === "") errors.name = "Please enter your name.";
+  if (name === "") errors.name = "empty";
 
-  if (email === "") errors.email = "Please enter your email address.";
-  else if (!EMAIL_PATTERN.test(email)) errors.email = "That doesn't look like an email address. Check it has an @ and a domain, like name@example.com.";
+  if (email === "") errors.email = "empty";
+  else if (!EMAIL_PATTERN.test(email)) errors.email = "invalid";
 
-  if (message === "") errors.message = "Please write a message.";
-  else if (message.length < MESSAGE_MIN) {
-    errors.message = "Your message needs at least " + MESSAGE_MIN + " characters (it has " + message.length + ").";
-  }
+  if (message === "") errors.message = "empty";
+  else if (message.length < MESSAGE_MIN) errors.message = "short";
 
   return errors;
+}
+
+/**
+ * The message for one field's error code.
+ * @param {string} field "name", "email" or "message"
+ * @param {string} code from validateContact
+ * @param {string} value the field's current value, for the length count
+ * @returns {string}
+ */
+function contactMessage(field, code, value) {
+  if (field === "name") return UI.t("contact.nameEmpty", "Please enter your name.");
+  if (field === "email") {
+    return code === "empty"
+      ? UI.t("contact.emailEmpty", "Please enter your email address.")
+      : UI.t("contact.emailInvalid", "That doesn't look like an email address. Check it has an @ and a domain, like name@example.com.");
+  }
+  return code === "empty"
+    ? UI.t("contact.messageEmpty", "Please write a message.")
+    : UI.t("contact.messageShort", "Your message needs at least {min} characters (it has {count}).",
+      { min: UI.number(MESSAGE_MIN), count: UI.number(value.trim().length) });
 }
 
 /** The first word of a name, for "Thanks, Sara." */
@@ -48,14 +68,20 @@ UI.init("contact", function () {
   const success = document.getElementById("contact-success");
   const successTitle = document.getElementById("contact-success-title");
 
-  function setFieldError(field, message) {
+  // What is on screen, kept so it can be rewritten if the language changes.
+  let shownErrors = {};
+  let thankedName = "";
+
+  function setFieldError(field, code) {
     const input = form.elements[field];
     const error = document.getElementById(field + "-error");
-    if (message) {
-      error.textContent = message;
+    if (code) {
+      shownErrors[field] = code;
+      error.textContent = contactMessage(field, code, input.value);
       error.hidden = false;
       input.setAttribute("aria-invalid", "true");
     } else {
+      delete shownErrors[field];
       error.textContent = "";
       error.hidden = true;
       input.removeAttribute("aria-invalid");
@@ -65,6 +91,10 @@ UI.init("contact", function () {
   /** Shows the given errors and clears every field not in the map. */
   function showErrors(errors) {
     FIELDS.forEach(function (field) { setFieldError(field, errors[field] || ""); });
+  }
+
+  function thanks(name) {
+    return UI.t("contact.thanks", "Thanks, {name}.", { name: name });
   }
 
   form.addEventListener("submit", function (event) {
@@ -87,12 +117,13 @@ UI.init("contact", function () {
       success.hidden = true;
       form.elements[wrong[0]].focus();
       UI.toast(wrong.length === 1
-        ? "1 field needs fixing."
-        : wrong.length + " fields need fixing.", "error");
+        ? UI.t("contact.fixOne", "1 field needs fixing.")
+        : UI.t("contact.fixMany", "{count} fields need fixing.", { count: UI.number(wrong.length) }), "error");
       return;
     }
 
-    successTitle.textContent = "Thanks, " + firstName(values.name) + ".";
+    thankedName = firstName(values.name);
+    successTitle.textContent = thanks(thankedName);
     form.reset();
     showErrors({});
     // Re-shown each time, so the entrance animation plays again.
@@ -109,5 +140,10 @@ UI.init("contact", function () {
     form.elements[field].addEventListener("input", function () {
       if (form.elements[field].hasAttribute("aria-invalid")) setFieldError(field, "");
     });
+  });
+
+  UI.onLanguageChange(function () {
+    showErrors(Object.assign({}, shownErrors));
+    if (thankedName) successTitle.textContent = thanks(thankedName);
   });
 });

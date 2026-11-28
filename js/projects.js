@@ -34,13 +34,36 @@ function isValidProject(project) {
 }
 
 /**
- * The text a project is searched by: names, description and technologies.
+ * One of a project's text fields in the page's language. Projects carry
+ * their Arabic in an `ar` object (js/data.js); any field missing there
+ * falls back to the English.
+ * @param {object} project
+ * @param {"event"|"result"|"description"} name
+ * @returns {string}
+ */
+function projectText(project, name) {
+  if (UI.lang() === "ar" && project.ar && typeof project.ar[name] === "string") {
+    return project.ar[name];
+  }
+  return project[name] || "";
+}
+
+/**
+ * The text a project is searched by: names, description and technologies,
+ * in both languages, so "رصد" and "dashboard" both find RASD whichever
+ * language the page is in.
  * @returns {string} normalised
  */
 function searchText(project) {
   const parts = [project.name, project.description].concat(project.tags);
   if (project.nameNative) parts.push(project.nameNative.text);
+  if (project.ar) parts.push(project.ar.description || "", project.ar.event || "");
   return normalise(parts.join(" "));
+}
+
+/** A topic's label in the page's language. Topics stay English in the data. */
+function topicLabel(topic) {
+  return UI.t("topic." + topic, topic);
 }
 
 const SORTERS = {
@@ -95,11 +118,12 @@ function buildProjectCard(project, index) {
   // Event first, then the result.
   const meta = document.createElement("p");
   meta.className = "project-meta";
-  meta.textContent = [project.event, project.result].filter(Boolean).join(" · ");
+  meta.textContent = [projectText(project, "event"), projectText(project, "result")]
+    .filter(Boolean).join(" · ");
 
   const year = document.createElement("p");
   year.className = "project-year";
-  year.textContent = project.year;
+  year.textContent = UI.number(project.year);
 
   top.append(meta, year);
 
@@ -115,11 +139,14 @@ function buildProjectCard(project, index) {
 
   const desc = document.createElement("p");
   desc.className = "project-desc";
-  desc.textContent = project.description;
+  desc.textContent = projectText(project, "description");
 
+  // Technology names are English in both languages; lang tells screen
+  // readers to pronounce them that way.
   const chips = document.createElement("ul");
   chips.className = "chips";
-  chips.setAttribute("aria-label", "Technologies");
+  chips.lang = "en";
+  chips.setAttribute("aria-label", UI.t("projects.tech", "Technologies"));
   project.tags.forEach(function (tag) {
     const chip = document.createElement("li");
     chip.textContent = tag;
@@ -149,8 +176,8 @@ UI.init("projects", function () {
   // ---------- Data checks ----------
   if (typeof PROJECTS === "undefined" || !Array.isArray(PROJECTS)) {
     console.error("[projects] PROJECTS is missing. Check that js/data.js loads before js/projects.js and has no syntax errors.");
-    showProjectsError(grid, "The project list could not be loaded. Please refresh the page. " +
-      "If it keeps happening, my CV has the main projects.");
+    showProjectsError(grid, UI.t("projects.missing", "The project list could not be loaded. Please refresh the page. " +
+      "If it keeps happening, my CV has the main projects."));
     return;
   }
 
@@ -162,7 +189,7 @@ UI.init("projects", function () {
   });
 
   if (projects.length === 0) {
-    showProjectsError(grid, "There are no projects to show right now. Please check back later.");
+    showProjectsError(grid, UI.t("projects.none", "There are no projects to show right now. Please check back later."));
     return;
   }
 
@@ -195,7 +222,7 @@ UI.init("projects", function () {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "filter-button";
-    button.textContent = topic;
+    button.textContent = topicLabel(topic);
     button.dataset.topic = topic;
     button.setAttribute("aria-pressed", String(topic === state.topic));
     filterGroup.appendChild(button);
@@ -209,8 +236,9 @@ UI.init("projects", function () {
     grid.replaceChildren.apply(grid, list.map(buildProjectCard));
     grid.hidden = list.length === 0;
 
-    count.textContent = "Showing " + list.length + " of " + projects.length +
-      (projects.length === 1 ? " project" : " projects");
+    count.textContent = UI.t("projects.count",
+      projects.length === 1 ? "Showing {shown} of {total} project" : "Showing {shown} of {total} projects",
+      { shown: UI.number(list.length), total: UI.number(projects.length) });
 
     filterButtons.forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.topic === state.topic));
@@ -220,12 +248,27 @@ UI.init("projects", function () {
 
     empty.hidden = list.length !== 0;
     if (list.length === 0) {
-      const where = state.topic === ALL_TOPICS ? "" : " in " + state.topic;
-      emptyMessage.textContent = state.query.trim()
-        ? "No projects match “" + state.query.trim() + "”" + where + "."
-        : "No projects" + where + " yet.";
+      const vars = { query: state.query.trim(), topic: topicLabel(state.topic) };
+      const inTopic = state.topic !== ALL_TOPICS;
+      if (vars.query) {
+        emptyMessage.textContent = inTopic
+          ? UI.t("projects.noMatchIn", "No projects match “{query}” in {topic}.", vars)
+          : UI.t("projects.noMatch", "No projects match “{query}”.", vars);
+      } else {
+        emptyMessage.textContent = inTopic
+          ? UI.t("projects.noneIn", "No projects in {topic} yet.", vars)
+          : UI.t("projects.noneYet", "No projects yet.");
+      }
     }
   }
+
+  // A language switch relabels the filter buttons and redraws the cards.
+  UI.onLanguageChange(function () {
+    filterButtons.forEach(function (button) {
+      button.textContent = topicLabel(button.dataset.topic);
+    });
+    render();
+  });
 
   // ---------- Controls ----------
   const runSearch = UI.debounce(function () {

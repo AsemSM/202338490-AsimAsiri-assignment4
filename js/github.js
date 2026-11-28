@@ -22,8 +22,9 @@ const GITHUB_TIMEOUT = 8000;              // ms before the request is abandoned
 const GITHUB_CACHE_KEY = "github-repos";
 const GITHUB_CACHE_TTL = 10 * 60 * 1000;  // ms a saved copy counts as fresh
 
-// Messages for each kind of failure. Most keys are UI.RequestError kinds;
-// "ratelimit" and "notfound" are read from the HTTP reply by describeFailure.
+// English messages for each kind of failure. Most keys are UI.RequestError
+// kinds; "ratelimit" and "notfound" are read from the HTTP reply by
+// describeFailure. The Arabic is under "github.<kind>" in js/strings.js.
 const GITHUB_MESSAGES = {
   offline: "Your device is offline. Connect to the internet, then try again.",
   timeout: "GitHub took more than 8 seconds to answer. Try again in a moment.",
@@ -92,13 +93,20 @@ function describeFailure(err) {
     if ((response.status === 403 || response.status === 429) && remaining === "0") {
       const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
       const when = reset > Date.now()
-        ? " Try again after " + new Date(reset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "."
-        : " Try again in a few minutes.";
-      return GITHUB_MESSAGES.ratelimit + when;
+        ? UI.t("github.retryAt", "Try again after {time}.", {
+          time: new Date(reset).toLocaleTimeString(UI.locale(), { hour: "2-digit", minute: "2-digit" })
+        })
+        : UI.t("github.retrySoon", "Try again in a few minutes.");
+      return githubMessage("ratelimit") + " " + when;
     }
-    if (response.status === 404) return GITHUB_MESSAGES.notfound;
+    if (response.status === 404) return githubMessage("notfound");
   }
-  return GITHUB_MESSAGES[err.kind] || GITHUB_MESSAGES.network;
+  return githubMessage(GITHUB_MESSAGES[err.kind] ? err.kind : "network");
+}
+
+/** One of GITHUB_MESSAGES in the page's language. */
+function githubMessage(kind) {
+  return UI.t("github." + kind, GITHUB_MESSAGES[kind]);
 }
 
 // ---------- Dates ----------
@@ -113,21 +121,20 @@ const RELATIVE_UNITS = [
   ["hour", 3600],
   ["minute", 60]
 ];
-const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
 /**
- * Pure: "3 weeks ago", "yesterday", "just now". A date in the future, from
- * a wrong device clock, is treated as now.
+ * "3 weeks ago", "yesterday", "just now", or the same in Arabic. A date in
+ * the future, from a wrong device clock, is treated as now.
  * @param {Date} date
  * @param {Date} now
  * @returns {string}
  */
 function relativeTime(date, now) {
   const seconds = Math.min(0, Math.round((date - now) / 1000));
+  const format = new Intl.RelativeTimeFormat(UI.locale(), { numeric: "auto" });
   for (const [unit, size] of RELATIVE_UNITS) {
-    if (-seconds >= size) return relativeFormat.format(Math.trunc(seconds / size), unit);
+    if (-seconds >= size) return format.format(Math.trunc(seconds / size), unit);
   }
-  return "just now";
+  return UI.t("github.justNow", "just now");
 }
 
 // ---------- Saved copy ----------
@@ -183,24 +190,33 @@ function buildRepoCard(repo, index, now) {
   card.className = "repo";
   card.style.setProperty("--i", Math.min(index, REPO_STAGGER_CAP));
 
+  // Repository names and descriptions are written on GitHub in English,
+  // so they are marked as English even when the page is in Arabic. The
+  // name also gets dir="ltr": inside an Arabic heading, a name such as
+  // "202338490-AsimAsiri-assignment3" would otherwise be reordered by the
+  // bidirectional algorithm and show its parts in the wrong order.
   const title = document.createElement("h3");
   const link = document.createElement("a");
   link.href = repo.html_url;
+  link.lang = "en";
+  link.dir = "ltr";
   link.textContent = repo.name;
   title.appendChild(link);
   if (repo.fork) {
     const badge = document.createElement("span");
     badge.className = "repo-badge";
-    badge.textContent = "Fork";
+    badge.textContent = UI.t("github.fork", "Fork");
     title.append(" ", badge);
   }
 
   const desc = document.createElement("p");
   desc.className = "repo-desc";
   if (repo.description) {
+    desc.lang = "en";
+    desc.dir = "auto";
     desc.textContent = repo.description;
   } else {
-    desc.textContent = "No description on GitHub.";
+    desc.textContent = UI.t("github.noDescription", "No description on GitHub.");
     desc.classList.add("is-empty");
   }
 
@@ -209,14 +225,17 @@ function buildRepoCard(repo, index, now) {
   const parts = [];
   if (repo.language) parts.push(repo.language);
   const stars = repo.stargazers_count;
-  if (stars > 0) parts.push(stars + (stars === 1 ? " star" : " stars"));
+  if (stars > 0) {
+    parts.push(UI.t("github.stars", stars === 1 ? "{count} star" : "{count} stars",
+      { count: UI.number(stars) }));
+  }
   meta.textContent = parts.length ? parts.join(" · ") + " · " : "";
 
   const pushed = new Date(repo.pushed_at);
   const time = document.createElement("time");
   time.dateTime = repo.pushed_at;
-  time.title = pushed.toLocaleString();
-  time.textContent = "Updated " + relativeTime(pushed, now);
+  time.title = pushed.toLocaleString(UI.locale());
+  time.textContent = UI.t("github.updated", "Updated {when}", { when: relativeTime(pushed, now) });
   meta.appendChild(time);
 
   card.append(title, desc, meta);
@@ -253,33 +272,58 @@ UI.init("github", function () {
     panel.setAttribute("aria-busy", String(name === "loading"));
   }
 
+  // What the panel last showed, kept so a language switch can redraw it
+  // without asking GitHub again. Either { repos, origin, savedAt, failure }
+  // or { failure } for the error state.
+  let last = null;
+
+  /**
+   * The line under the list saying where it came from.
+   *   live   fetched just now
+   *   fresh  a saved copy under 10 minutes old, no request made
+   *   stale  an older saved copy, shown because GitHub failed
+   */
+  function sourceText(view) {
+    if (view.origin === "live") return UI.t("github.live", "Live from GitHub, checked just now.");
+    const copy = UI.t("github.savedCopy", "Saved copy from {when}.",
+      { when: relativeTime(new Date(view.savedAt), new Date()) });
+    if (view.origin === "fresh") {
+      return copy + " " + UI.t("github.pressRefresh", "Press Refresh to check GitHub again.");
+    }
+    return copy + " " + UI.t("github.notUpdated", "It could not be updated:") + " " + describeFailure(view.failure);
+  }
+
   /**
    * Shows a list of repositories with a line saying where it came from.
-   * @param {object[]} repos
-   * @param {string} sourceText
-   * @param {boolean} warn true when the list is an old copy shown because
-   *   GitHub failed, which styles the line as a warning
+   * @param {{repos: object[], origin: string, savedAt: number, failure: UI.RequestError}} view
    */
-  function showResult(repos, sourceText, warn) {
+  function showResult(view) {
+    last = view;
+    const repos = view.repos;
     const now = new Date();
     if (repos.length === 0) {
       const empty = document.createElement("li");
       empty.className = "repo-empty";
-      empty.textContent = "There are no public repositories on this account yet.";
+      empty.textContent = UI.t("github.empty", "There are no public repositories on this account yet.");
       list.replaceChildren(empty);
     } else {
       list.replaceChildren.apply(list, repos.map(function (repo, index) {
         return buildRepoCard(repo, index, now);
       }));
     }
-    count.textContent = repos.length + (repos.length === 1 ? " public repository" : " public repositories");
-    source.textContent = sourceText;
-    source.classList.toggle("is-warning", warn);
+    count.textContent = UI.t("github.count",
+      repos.length === 1 ? "{count} public repository" : "{count} public repositories",
+      { count: UI.number(repos.length) });
+    source.textContent = sourceText(view);
+    // An old copy shown because GitHub failed gets the warning style.
+    source.classList.toggle("is-warning", view.origin === "stale");
     setState("result");
   }
 
-  function savedCopyText(savedAt) {
-    return "Saved copy from " + relativeTime(new Date(savedAt), new Date()) + ".";
+  function showError(failure) {
+    last = { failure: failure };
+    errorMessage.textContent = describeFailure(failure);
+    setState("error");
   }
 
   /**
@@ -293,7 +337,7 @@ UI.init("github", function () {
 
     // Step 1: a fresh saved copy, no request.
     if (!force && cache && isFresh(cache.savedAt, Date.now())) {
-      showResult(cache.repos, savedCopyText(cache.savedAt) + " Press Refresh to check GitHub again.", false);
+      showResult({ repos: cache.repos, origin: "fresh", savedAt: cache.savedAt });
       return;
     }
 
@@ -302,7 +346,7 @@ UI.init("github", function () {
       // Step 2: ask GitHub and replace the saved copy.
       const repos = readRepos(await UI.fetchJSON(GITHUB_API, GITHUB_TIMEOUT));
       writeCache(repos, Date.now());
-      showResult(repos, "Live from GitHub, checked just now.", false);
+      showResult({ repos: repos, origin: "live" });
       if (moveFocus) refresh.focus();
     } catch (err) {
       const failure = err instanceof UI.RequestError ? err : new UI.RequestError("data", String(err));
@@ -310,12 +354,11 @@ UI.init("github", function () {
 
       if (cache) {
         // Step 3: an old copy is better than nothing, as long as it says so.
-        showResult(cache.repos, savedCopyText(cache.savedAt) + " It could not be updated: " + describeFailure(failure), true);
+        showResult({ repos: cache.repos, origin: "stale", savedAt: cache.savedAt, failure: failure });
         if (moveFocus) refresh.focus();
       } else {
         // Step 4: nothing to show.
-        errorMessage.textContent = describeFailure(failure);
-        setState("error");
+        showError(failure);
         if (moveFocus) retry.focus();
       }
     }
@@ -323,6 +366,14 @@ UI.init("github", function () {
 
   refresh.addEventListener("click", function () { load(true, true); });
   retry.addEventListener("click", function () { load(true, true); });
+
+  // Redraws what is showing; a load still in progress uses the new
+  // language when it finishes.
+  UI.onLanguageChange(function () {
+    if (!last || !states.loading.hidden) return;
+    if (last.repos) showResult(last);
+    else showError(last.failure);
+  });
 
   load(false, false);
 });

@@ -1,7 +1,7 @@
 // Shared helpers used by every feature script. Everything lives on one UI
 // object so plain (non-module) scripts do not collide on top-level names.
-// Sections: feature start-up, storage, timing, network requests, reduced
-// motion, toasts, scroll reveal.
+// Sections: feature start-up, storage, timing, network requests, language,
+// reduced motion, toasts, scroll reveal.
 
 const UI = (function () {
   /**
@@ -149,6 +149,94 @@ const UI = (function () {
     }
   }
 
+  // ---------- Language ----------
+  // The page is in English or Arabic. English text lives where it is used:
+  // in the HTML, or as the second argument to t() in each script. Arabic
+  // text lives in STRINGS_AR (js/strings.js). So if that file is missing,
+  // every feature still has its English text and the page simply stays in
+  // English. js/i18n.js picks the starting language and runs the switch;
+  // this part only holds the current language and answers lookups.
+
+  // Locale tags for Intl. The Arabic one asks for Arabic-Indic digits and
+  // the Gregorian calendar explicitly, because "ar-SA" alone defaults to
+  // the Hijri calendar, which would be wrong for Gregorian dates.
+  const LOCALES = { en: "en-GB", ar: "ar-SA-u-ca-gregory-nu-arab" };
+
+  let language = "en";
+  const languageListeners = [];
+
+  /** @returns {"en"|"ar"} the language the page is in now */
+  function lang() {
+    return language;
+  }
+
+  /** @returns {string} the Intl locale for the current language */
+  function locale() {
+    return LOCALES[language];
+  }
+
+  /** @returns {boolean} true if Arabic text is available at all */
+  function hasArabic() {
+    return typeof STRINGS_AR !== "undefined" && STRINGS_AR !== null;
+  }
+
+  /**
+   * The text for `key` in the current language. Falls back to the English
+   * text given here, so a missing translation shows English, never a key.
+   * Placeholders such as {name} are filled from `vars`.
+   * @param {string} key
+   * @param {string} english
+   * @param {Object<string, *>} [vars]
+   * @returns {string}
+   */
+  function t(key, english, vars) {
+    let text = english;
+    if (language === "ar" && hasArabic() && typeof STRINGS_AR[key] === "string") {
+      text = STRINGS_AR[key];
+    }
+    if (!vars) return text;
+    return text.replace(/\{(\w+)\}/g, function (match, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
+    });
+  }
+
+  /**
+   * A number in the current language's digits: 9 or ٩. No thousands
+   * separator unless asked, so years read 2026 and not 2,026.
+   * @param {number} value
+   * @param {boolean} [grouping]
+   * @returns {string}
+   */
+  function number(value, grouping) {
+    return new Intl.NumberFormat(locale(), { useGrouping: Boolean(grouping) }).format(value);
+  }
+
+  /**
+   * Runs `fn` every time the language changes, so a feature can redraw
+   * the text it built itself. Errors are caught per listener, so one
+   * broken feature cannot stop the others from switching.
+   * @param {Function} fn receives the new language
+   */
+  function onLanguageChange(fn) {
+    languageListeners.push(fn);
+  }
+
+  /**
+   * Switches the language and tells every listener. Only js/i18n.js calls
+   * this; it also sets lang and dir on <html> and swaps the HTML text.
+   * @param {"en"|"ar"} next
+   */
+  function setLanguage(next) {
+    language = next === "ar" && hasArabic() ? "ar" : "en";
+    languageListeners.forEach(function (fn) {
+      try {
+        fn(language);
+      } catch (err) {
+        console.error("[language] a feature failed to switch:", err);
+      }
+    });
+  }
+
   // ---------- Reduced motion ----------
   const motionQuery = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -241,6 +329,13 @@ const UI = (function () {
     debounce: debounce,
     RequestError: RequestError,
     fetchJSON: fetchJSON,
+    lang: lang,
+    locale: locale,
+    hasArabic: hasArabic,
+    t: t,
+    number: number,
+    onLanguageChange: onLanguageChange,
+    setLanguage: setLanguage,
     prefersReducedMotion: prefersReducedMotion,
     toast: toast,
     clearToasts: clearToasts,
