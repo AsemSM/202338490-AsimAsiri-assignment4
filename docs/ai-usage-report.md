@@ -86,15 +86,13 @@ Each was in code the AI had just written in this session.
 
 ## 6. Learning Outcomes
 
-> **TO WRITE (Asim), in your own words, before submitting.** Delete this box when done.
->
-> Points you could draw on, all from this assignment:
-> - Supporting a second language: why English stays in the HTML and Arabic lives in one file, and what happens when a file is missing.
-> - Right-to-left: logical CSS properties (`inset-inline-start`), `dir` and `lang`, and the bidirectional text bugs (the comma, the repository names).
-> - Arabic plurals and why counts were rephrased; `Intl` for digits, dates and relative time, and the `ca-gregory` trap in `ar-SA`.
-> - Deploying a static site with GitHub Pages, and what compression did to the page size.
-> - Cross-browser testing with one script, and why Lighthouse needs several runs and a same-day baseline.
-> - Working with AI: what you decided, what you checked, and what you would do differently.
+**Supporting two languages.** I learned that translation needs to be considered during design, rather than added at the end. Leaving English text in place and storing Arabic translations in one file allows missing translations to fall back to English without breaking the page. Validators also needed to return codes such as `"empty"` instead of complete sentences, allowing visible error messages to change with the selected language. Since Arabic has more plural forms than English, I reworded counts to avoid complicated plural rules ("المستودعات العامة: ٥").
+
+**Right to left.** CSS handled most of the layout mirroring. Using logical properties such as `inset-inline-start` instead of `left` and `right` allowed `dir="rtl"` to flip the layout while keeping a single stylesheet. Mixed text caused the trickier issues: a repository name beginning with numbers appeared out of order inside an Arabic heading until I added `dir="ltr"`. I also learned that `Intl` supports Arabic digits, dates and relative time expressions such as "3 weeks ago". However, `ar-SA` defaults to the Hijri calendar, so I needed to specify `ca-gregory`.
+
+**Deploying and testing.** Publishing the static site through GitHub Pages was straightforward because it required no build step. Compression also reduced the page size from 182 KiB to 83 KiB. Running the same test script in Chrome, Edge, Firefox and WebKit confirmed consistent behaviour across all four. Lighthouse showed me why one result is not enough: identical code received scores of both 94 and 99. Retesting Assignment 3 on the same day helped establish that the slowdown came from the machine rather than the code.
+
+**Working with AI.** I used AI to help with coding and draft translations, while I handled testing, reviewed the implementation, and rewrote much of the wording to make it clearer and more natural. I also checked the Arabic myself and made the decisions about features and hosting. Testing changes in a real browser and reviewing screenshots helped me identify six bugs that needed fixing. This taught me the importance of reviewing AI suggestions and understanding the code well enough to explain it. Next time, I would plan for the second language from the start, since sentences built from separate pieces were the hardest to translate.
 
 ## 7. Responsible use and modifications
 
