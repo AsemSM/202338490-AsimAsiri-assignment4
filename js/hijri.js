@@ -16,10 +16,10 @@ const HIJRI_TIMEOUT = 8000;   // ms before the request is abandoned
 // kinds; the Arabic is under "hijri.<kind>" in js/strings.js.
 const HIJRI_MESSAGES = {
   offline: "Your device is offline. Connect to the internet, then try again.",
-  timeout: "The date service took more than 8 seconds to answer. It may be busy, so try again in a moment.",
-  network: "The date service could not be reached. Check your connection, or a network filter may be blocking it.",
-  http: "The date service had a problem on its side. Try again in a moment.",
-  data: "The date service sent back a reply this page could not read, so no date is shown."
+  timeout: "The date service didn't respond within 8 seconds and may be busy. Try again in a moment.",
+  network: "The date service couldn't be reached. Check your internet connection. If it works, your network may be blocking the service.",
+  http: "The date service had a server problem. Try again in a moment.",
+  data: "The date service sent a reply this page couldn't read, so no date is shown."
 };
 
 /**

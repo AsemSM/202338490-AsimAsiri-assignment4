@@ -29,16 +29,16 @@ const PROJECTS = [
     event: "MASAR",
     result: "Final phase, top 60 of 6,000",
     description:
-      "A B2B RFQ platform. A business owner describes what they need to outfit a space " +
-      "in plain free text, and the platform turns that into structured specs, matches " +
-      "verified suppliers, and returns one comparison table instead of them chasing " +
-      "quotes manually.",
+      "A B2B platform for requesting quotes. A business owner describes, in their own " +
+      "words, what they need to fit out a space. The platform turns that into structured " +
+      "specs, finds verified suppliers, and returns one comparison table, so the owner " +
+      "doesn't have to chase quotes one by one.",
     tags: ["React", "TypeScript", "Tailwind", "Zod", "Gemini Flash", "Wathq API"],
     topics: ["AI", "Web"],
     ar: {
       event: "مسار",
       result: "المرحلة النهائية، ضمن أفضل ٦٠ من أصل ٦٬٠٠٠",
-      description: "منصة B2B لطلبات عروض الأسعار. يصف صاحب المنشأة بنص حر ما يحتاجه لتجهيز مساحة، فتحوّله المنصة إلى مواصفات منظمة، وتطابقه مع موردين موثّقين، وتعيد جدول مقارنة واحدًا بدلًا من ملاحقة عروض الأسعار يدويًا."
+      description: "منصة لطلب عروض الأسعار بين المنشآت. يكتب صاحب المنشأة بأسلوبه ما يحتاجه لتجهيز مكانه، فتحوّل المنصة طلبه إلى مواصفات واضحة، وتختار له موردين موثّقين، ثم تعرض العروض في جدول مقارنة واحد، فلا يحتاج إلى ملاحقة الموردين بنفسه."
     }
   },
   {
@@ -47,13 +47,13 @@ const PROJECTS = [
     year: 2026,
     event: "VentureX",
     result: "Finalist, top 20 of 1,600+",
-    description: "A VentureX finalist prototype built on Google OR-Tools, an optimization library.",
+    description: "A prototype built on Google OR-Tools, an optimization library. It reached the VentureX final.",
     tags: ["Google OR-Tools"],
     topics: ["AI", "Web", "Hackathon"],
     ar: {
       event: "VentureX",
-      result: "متأهل للنهائيات، ضمن أفضل ٢٠ من أكثر من ١٬٦٠٠",
-      description: "نموذج أولي تأهل لنهائيات VentureX، مبني على Google OR-Tools، وهي مكتبة لحل مسائل التحسين."
+      result: "التأهل للنهائيات، ضمن أفضل ٢٠ من أكثر من ١٬٦٠٠",
+      description: "نموذج أولي يعتمد على Google OR-Tools، وهي مكتبة لحل مسائل التحسين، ووصل إلى نهائيات VentureX."
     }
   },
   {
@@ -62,13 +62,13 @@ const PROJECTS = [
     year: 2026,
     event: "Farq Hackathon",
     result: "Finalist, top 20 of 650+",
-    description: "A Farq Hackathon finalist prototype built on UniTime, an open source university timetabling system.",
+    description: "A prototype built on UniTime, an open source system for university timetables. It reached the Farq Hackathon final.",
     tags: ["UniTime"],
     topics: ["AI", "Web", "Hackathon"],
     ar: {
       event: "هاكاثون فرق",
-      result: "متأهل للنهائيات، ضمن أفضل ٢٠ من أكثر من ٦٥٠",
-      description: "نموذج أولي تأهل لنهائيات هاكاثون فرق، مبني على UniTime، وهو نظام مفتوح المصدر لجدولة الجامعات."
+      result: "التأهل للنهائيات، ضمن أفضل ٢٠ من أكثر من ٦٥٠",
+      description: "نموذج أولي يعتمد على UniTime، وهو نظام مفتوح المصدر لإعداد الجداول الدراسية في الجامعات، ووصل إلى نهائيات هاكاثون فرق."
     }
   },
   {
@@ -79,16 +79,16 @@ const PROJECTS = [
     event: "Sharqiyah Province Hackathon",
     result: "1st place",
     description:
-      "A dashboard that pulls government service complaints together, classifies each " +
-      "against 6 standard performance indicators, and flags high-risk issues before they " +
-      "escalate. It includes a live-complaint heatmap, ministry leaderboard, and " +
-      "root-cause breakdown per issue.",
+      "A dashboard that collects complaints about government services, classifies each " +
+      "one against 6 standard performance indicators, and flags high-risk issues before " +
+      "they escalate. It has a live heatmap of complaints, a ranking of ministries, and " +
+      "a root-cause breakdown for each issue.",
     tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Leaflet"],
     topics: ["AI", "Web", "Hackathon"],
     ar: {
       event: "هاكاثون المنطقة الشرقية",
       result: "المركز الأول",
-      description: "لوحة معلومات تجمع شكاوى الخدمات الحكومية، وتصنّف كل شكوى وفق ٦ مؤشرات أداء معيارية، وتنبّه إلى القضايا عالية الخطورة قبل أن تتصاعد. تتضمن خريطة حرارية للشكاوى المباشرة، وترتيبًا للوزارات، وتحليلًا للسبب الجذري لكل قضية."
+      description: "لوحة معلومات تجمع الشكاوى المقدَّمة على الخدمات الحكومية، وتصنّف كل شكوى وفق ٦ مؤشرات أداء معيارية، وتنبّه إلى القضايا عالية الخطورة قبل تفاقمها. وتعرض خريطة حرارية للشكاوى فور ورودها، وترتيبًا للوزارات، وتحليلًا لأسباب كل قضية."
     }
   },
   {
@@ -97,13 +97,13 @@ const PROJECTS = [
     year: 2026,
     event: "Personal project",
     result: "In progress",
-    description: "A desktop file manager with AI features through the Claude API. Still in progress.",
+    description: "A desktop file manager that uses the Claude API for its AI features. I'm still building it.",
     tags: ["Electron", "React", "Node.js", "Claude API"],
     topics: ["AI"],
     ar: {
       event: "مشروع شخصي",
       result: "قيد التطوير",
-      description: "مدير ملفات لسطح المكتب بمزايا ذكاء اصطناعي عبر Claude API. ما زال قيد التطوير."
+      description: "مدير ملفات لسطح المكتب يستخدم Claude API لتقديم مزايا الذكاء الاصطناعي، وما زلت أعمل عليه."
     }
   },
   {
@@ -112,13 +112,13 @@ const PROJECTS = [
     year: 2026,
     event: "OAG Hackathon",
     result: "2nd place",
-    description: "An AI swarm system for tracking satellites, built as a hackathon prototype.",
+    description: "A hackathon prototype that uses swarm AI to track satellites.",
     tags: ["AI", "Python", "JavaScript"],
     topics: ["AI", "Hackathon"],
     ar: {
       event: "هاكاثون OAG",
       result: "المركز الثاني",
-      description: "نظام سرب ذكاء اصطناعي لتتبّع الأقمار الصناعية، بُني نموذجًا أوليًا في هاكاثون."
+      description: "نموذج أولي بُني في هاكاثون، ويستخدم ذكاء السرب لتتبّع الأقمار الصناعية."
     }
   },
   {
@@ -127,13 +127,13 @@ const PROJECTS = [
     year: 2025,
     event: "Streamathon",
     result: "Live demo to judges",
-    description: "A group payment system built on the Stream API, demoed live to the judges.",
+    description: "A group payment system built on the Stream API and demoed live to the judges.",
     tags: ["JavaScript", "Stream API", "Node.js"],
     topics: ["Web", "Hackathon"],
     ar: {
       event: "Streamathon",
       result: "عرض مباشر أمام لجنة التحكيم",
-      description: "نظام دفع جماعي مبني على Stream API، عُرض مباشرة أمام لجنة التحكيم."
+      description: "نظام للدفع الجماعي مبني على Stream API، وعُرض مباشرة أمام لجنة التحكيم."
     }
   },
   {
@@ -143,14 +143,14 @@ const PROJECTS = [
     event: "Saudi game developer expo",
     result: "Presented",
     description:
-      "A task-based survival game built in PICO-8 and Lua. Now being ported to Unity " +
-      "for a Steam release.",
+      "A task-based survival game made in PICO-8 with Lua. It is now being ported to " +
+      "Unity for release on Steam.",
     tags: ["PICO-8", "Lua", "Unity"],
     topics: ["Games"],
     ar: {
       event: "معرض مطوري الألعاب السعودي",
       result: "عُرضت في المعرض",
-      description: "لعبة بقاء قائمة على المهام، بُنيت باستخدام PICO-8 ولغة Lua، ويجري نقلها حاليًا إلى Unity لإطلاقها على Steam."
+      description: "لعبة بقاء قائمة على المهام، صُنعت في PICO-8 بلغة Lua، ويجري الآن نقلها إلى Unity لإصدارها على Steam."
     }
   },
   {
@@ -159,13 +159,13 @@ const PROJECTS = [
     year: 2026,
     event: "ByteVectors internship",
     result: "Game mechanics lead",
-    description: "A game built in Godot during my ByteVectors internship, where I led the game mechanics.",
+    description: "A game built in Godot during my internship at ByteVectors, where I led the work on the game mechanics.",
     tags: ["Godot", "GDScript"],
     topics: ["Games"],
     ar: {
-      event: "تدريب ByteVectors",
-      result: "قائد ميكانيكيات اللعب",
-      description: "لعبة بُنيت بمحرك Godot خلال تدريبي في ByteVectors، وقدت فيها تصميم ميكانيكيات اللعب."
+      event: "التدريب في ByteVectors",
+      result: "قائد تطوير آليات اللعب",
+      description: "لعبة طُوّرت بمحرك Godot خلال تدريبي في ByteVectors، وتولّيت فيها قيادة تطوير آليات اللعب."
     }
   }
 ];

@@ -176,8 +176,8 @@ UI.init("projects", function () {
   // ---------- Data checks ----------
   if (typeof PROJECTS === "undefined" || !Array.isArray(PROJECTS)) {
     console.error("[projects] PROJECTS is missing. Check that js/data.js loads before js/projects.js and has no syntax errors.");
-    showProjectsError(grid, UI.t("projects.missing", "The project list could not be loaded. Please refresh the page. " +
-      "If it keeps happening, my CV has the main projects."));
+    showProjectsError(grid, UI.t("projects.missing", "The project list couldn't be loaded. Reload the page. " +
+      "If that doesn't work, my CV lists my main projects."));
     return;
   }
 
@@ -189,7 +189,7 @@ UI.init("projects", function () {
   });
 
   if (projects.length === 0) {
-    showProjectsError(grid, UI.t("projects.none", "There are no projects to show right now. Please check back later."));
+    showProjectsError(grid, UI.t("projects.none", "There are no projects to show right now."));
     return;
   }
 
@@ -252,12 +252,12 @@ UI.init("projects", function () {
       const inTopic = state.topic !== ALL_TOPICS;
       if (vars.query) {
         emptyMessage.textContent = inTopic
-          ? UI.t("projects.noMatchIn", "No projects match “{query}” in {topic}.", vars)
+          ? UI.t("projects.noMatchIn", "No projects in the {topic} category match “{query}”.", vars)
           : UI.t("projects.noMatch", "No projects match “{query}”.", vars);
       } else {
         emptyMessage.textContent = inTopic
-          ? UI.t("projects.noneIn", "No projects in {topic} yet.", vars)
-          : UI.t("projects.noneYet", "No projects yet.");
+          ? UI.t("projects.noneIn", "There are no projects in the {topic} category yet.", vars)
+          : UI.t("projects.noneYet", "There are no projects yet.");
       }
     }
   }

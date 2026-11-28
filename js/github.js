@@ -27,12 +27,12 @@ const GITHUB_CACHE_TTL = 10 * 60 * 1000;  // ms a saved copy counts as fresh
 // describeFailure. The Arabic is under "github.<kind>" in js/strings.js.
 const GITHUB_MESSAGES = {
   offline: "Your device is offline. Connect to the internet, then try again.",
-  timeout: "GitHub took more than 8 seconds to answer. Try again in a moment.",
-  network: "GitHub could not be reached. Check your connection, or a network filter may be blocking it.",
-  ratelimit: "GitHub allows 60 requests an hour from one network without signing in, and that limit has been reached.",
-  notfound: "The GitHub account could not be found.",
-  http: "GitHub had a problem on its side. Try again in a moment.",
-  data: "GitHub sent back a reply this page could not read."
+  timeout: "GitHub didn't respond within 8 seconds. Try again in a moment.",
+  network: "GitHub couldn't be reached. Check your internet connection. If it works, your network may be blocking GitHub.",
+  ratelimit: "This network has reached GitHub's limit of 60 requests an hour for visitors who aren't signed in.",
+  notfound: "The GitHub account couldn't be found.",
+  http: "GitHub had a server problem. Try again in a moment.",
+  data: "GitHub sent a reply this page couldn't read."
 };
 
 // ---------- Reading the reply ----------
@@ -216,7 +216,7 @@ function buildRepoCard(repo, index, now) {
     desc.dir = "auto";
     desc.textContent = repo.description;
   } else {
-    desc.textContent = UI.t("github.noDescription", "No description on GitHub.");
+    desc.textContent = UI.t("github.noDescription", "This repository has no description.");
     desc.classList.add("is-empty");
   }
 
@@ -284,13 +284,13 @@ UI.init("github", function () {
    *   stale  an older saved copy, shown because GitHub failed
    */
   function sourceText(view) {
-    if (view.origin === "live") return UI.t("github.live", "Live from GitHub, checked just now.");
-    const copy = UI.t("github.savedCopy", "Saved copy from {when}.",
+    if (view.origin === "live") return UI.t("github.live", "Loaded from GitHub just now.");
+    const copy = UI.t("github.savedCopy", "This is a copy saved {when}.",
       { when: relativeTime(new Date(view.savedAt), new Date()) });
     if (view.origin === "fresh") {
-      return copy + " " + UI.t("github.pressRefresh", "Press Refresh to check GitHub again.");
+      return copy + " " + UI.t("github.pressRefresh", "To get the latest list, press Refresh.");
     }
-    return copy + " " + UI.t("github.notUpdated", "It could not be updated:") + " " + describeFailure(view.failure);
+    return copy + " " + UI.t("github.notUpdated", "It couldn't be updated:") + " " + describeFailure(view.failure);
   }
 
   /**
@@ -304,7 +304,7 @@ UI.init("github", function () {
     if (repos.length === 0) {
       const empty = document.createElement("li");
       empty.className = "repo-empty";
-      empty.textContent = UI.t("github.empty", "There are no public repositories on this account yet.");
+      empty.textContent = UI.t("github.empty", "This account has no public repositories yet.");
       list.replaceChildren(empty);
     } else {
       list.replaceChildren.apply(list, repos.map(function (repo, index) {
