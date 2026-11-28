@@ -9,7 +9,7 @@ My personal portfolio, finished. It started in Assignment 1 as a static page and
 
 - [Technical documentation](docs/technical-documentation.md): architecture, how the two languages work, state, the request layer, deployment, performance and Lighthouse, testing, limitations
 - [AI usage report](docs/ai-usage-report.md): tools used, who did what, bugs found, learning outcomes, usage log and declaration
-- [Presentation slides](presentation/slides.pdf) and the [demo video](presentation/demo-video.mp4)
+- [Presentation slides](presentation/slides.pdf) and the [demo video](the demo video (submitted on Blackboard; 373 MB, over GitHub's 100 MB file limit))
 
 ## What the site does
 
