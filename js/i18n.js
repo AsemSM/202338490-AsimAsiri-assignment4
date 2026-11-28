@@ -109,10 +109,15 @@
       if (button) updateButton(button, lang);
     });
 
-    UI.setLanguage(startingLanguage());
+    // The HTML is already English, so an English start changes nothing.
+    // Skipping the switch then avoids rewriting every text element and
+    // restyling the page during start-up (Lighthouse measured it as a
+    // long task on a slow phone).
+    if (startingLanguage() === "ar") UI.setLanguage("ar");
     root.classList.remove("lang-pending");
 
     if (!button) return;
+    updateButton(button, UI.lang());
     button.hidden = false;
 
     button.addEventListener("click", function () {
